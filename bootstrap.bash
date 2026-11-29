@@ -42,6 +42,10 @@ export ENV_UBUNTU_MACHINE="${machine_name}"
 "${script_dir}/pi-settings.bash"
 "${script_dir}/homelinker.bash"
 
+# Kitty does not create the parent directory of its remote control socket. Pi
+# Watch needs a private directory, so create it before Kitty starts.
+mkdir -p -m 700 "${HOME}/.local/state/pi-watch/kitty"
+
 function cleanup {
   ls /tmp/*.log
   :
