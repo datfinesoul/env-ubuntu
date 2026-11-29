@@ -42,6 +42,11 @@ us-west-2 = "usw2"
 [package]
 disabled = true
 
+[c]
+# The default style is the fixed 256-color green 149, which ignores the terminal
+# palette and clashes with the light theme.
+style = 'green bold'
+
 [time]
 disabled = false
 format = '[$time]($style) '
