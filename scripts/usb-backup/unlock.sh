@@ -4,7 +4,8 @@
 # accepts one of them. The passphrase is the only secret involved.
 #
 # Run:  sudo bash scripts/usb-backup/unlock.sh
-#       sudo bash scripts/usb-backup/unlock.sh --device /dev/sdb1   # bypass auto-detect
+#       sudo bash scripts/usb-backup/unlock.sh \
+#            --device /dev/disk/by-id/usb-JMicron_Generic_0123456789ABCDEF-0:0-part1
 
 set -euo pipefail
 

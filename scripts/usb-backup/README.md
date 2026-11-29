@@ -10,16 +10,33 @@ how to restore, and how the two machines' uid difference is handled.
 | Item | Value |
 |---|---|
 | Drive | WDC WD10SPCX-24HWST1, 931.5 GiB, 2.5" HDD in a JMicron USB enclosure |
-| Serial | `WD-WXQ1AC52P02Z` |
+| Serial of the drive | `WD-WXQ1AC52P02Z` |
+| Serial of the enclosure | `0123456789ABCDEF`, a placeholder that other JMicron bridges also report |
 | Stable path | `/dev/disk/by-id/usb-JMicron_Generic_0123456789ABCDEF-0:0` (never use `/dev/sdX`) |
+| LUKS2 header UUID | `c138e022-41bd-4ca0-9e67-829fece878fc` |
 | Partition table | GPT, one partition, type `8309` (Linux LUKS) |
 | Encryption | LUKS2, `aes-xts-plain64`, 512-bit key, SHA256, argon2id |
 | Filesystem | ext4, label `BACKUP`, mounted at `/mnt/backup` |
 | Mapper name | `backup` → `/dev/mapper/backup` |
 | LUKS header backup | `/root/luks-headers/backup-<date>.img` (section 8) |
 
-`/dev/sda` is an **internal** Samsung 870 QVO SSD. It is not this disk. Never
-run a wipe command against it.
+The enclosure decides the `/dev/sdX` letter, and the letter changes when you re-plug the disk. On the machine that set up this disk, the enclosure appeared as `/dev/sda`. Read the `by-id` link instead. `lsblk -o NAME,SIZE,TRAN,MODEL` marks the backup disk with `TRAN=usb` and model `JMicron`. Every script and every example here uses the `by-id` path.
+
+### Two serial numbers
+
+The JMicron enclosure does not pass the drive's ATA serial to the kernel. It answers the SCSI serial request with the placeholder `0123456789ABCDEF`. That placeholder also becomes part of the `by-id` name, so the link name does not identify the drive.
+
+`lsblk -dno SERIAL` reads the SCSI value. It reports `0123456789ABCDEF` and never `WD-WXQ1AC52P02Z`. The scripts therefore ask the drive through ATA passthrough:
+
+```bash
+sudo apt install -y smartmontools          # once
+sudo smartctl -i -d sat /dev/disk/by-id/usb-JMicron_Generic_0123456789ABCDEF-0:0
+# Serial Number:    WD-WXQ1AC52P02Z
+```
+
+The scripts stop before any change when `smartctl` is missing, when the drive does not answer, or when the serial differs. Do not replace that check with the `lsblk` value. The placeholder is the same on every JMicron bridge, so it proves nothing about which drive you plugged in.
+
+No `ata-` link and no `wwn-` link exist for this disk. Those names appear only when the kernel reads ATA identity directly. Through this enclosure it does not.
 
 ### Layout — one directory per machine
 
@@ -136,15 +153,14 @@ sudo mount /dev/mapper/backup /mnt/backup
 sudo chmod 755 /mnt/backup
 ```
 
-Only the passphrase has to be remembered. The device path is discoverable, and
-these three all point at the same partition — pick whichever survives a
-re-plug better:
+Only the passphrase has to be remembered. The device path is discoverable, and these two point at the same partition:
 
 | Path | Note |
 |---|---|
-| `.../usb-JMicron_Generic_0123456789ABCDEF-0:0-part1` | enclosure's id; changes with the enclosure |
-| `.../ata-WDC_WD10SPCX-24HWST1_WD-WXQ1AC52P02Z-part1` | drive's own serial; most readable |
-| `.../wwn-0x50014ee606846792-part1` | WWN; opaque but stable |
+| `/dev/disk/by-id/usb-JMicron_Generic_0123456789ABCDEF-0:0-part1` | the only `by-id` link for this disk |
+| `/dev/disk/by-path/pci-0000:00:14.0-usb-0:1:1.0-scsi-0:0:0:0-part1` | tied to one USB port, and the port names differ on each machine |
+
+An `ata-WDC_WD10SPCX...` link and a `wwn-0x50014ee...` link do **not** appear for this disk, because the enclosure hides the ATA identity. Section 1 explains why.
 
 Find them again at any time with:
 
@@ -153,6 +169,16 @@ ls -l /dev/disk/by-id/ | grep part1
 sudo blkid -t TYPE=crypto_LUKS -o device      # whichever disk is the LUKS one
 lsblk -o NAME,SIZE,TRAN,FSTYPE,MODEL          # TRAN=usb marks the right one
 ```
+
+To check the disk without unlocking it, compare the LUKS2 header UUID. `cryptsetup luksUUID` prints the UUID from the header and needs no passphrase:
+
+```bash
+sudo cryptsetup luksUUID \
+  /dev/disk/by-id/usb-JMicron_Generic_0123456789ABCDEF-0:0-part1
+# c138e022-41bd-4ca0-9e67-829fece878fc
+```
+
+The active mapping shows the same UUID without dashes in `/dev/disk/by-id/dm-uuid-CRYPT-LUKS2-c138e02241bd4ca09e67829fece878fc-backup`. A different value means a different disk. Stop and check the cable and the enclosure.
 
 Close — always, before unplugging:
 
@@ -174,14 +200,13 @@ Not auto-mounted by design: an encrypted disk stays locked until you unlock it.
 ## 4. Back up
 
 ```bash
-sudo apt install -y cryptsetup rsync          # once
+sudo apt install -y cryptsetup rsync smartmontools          # once
 
 sudo bash /mnt/backup/scripts/02-run-backup.sh --dry-run   # preview
 sudo bash /mnt/backup/scripts/02-run-backup.sh             # real run
 ```
 
-The script unlocks and mounts if needed, rsyncs, writes
-`<machine>/LAST-BACKUP.txt`, then unmounts and locks whatever it opened.
+The script checks the drive serial, unlocks and mounts if needed, rsyncs, writes `<machine>/LAST-BACKUP.txt`, then unmounts and locks whatever it opened. It stops before any change when `smartctl` is missing, when the drive does not answer, or when the serial is not `WD-WXQ1AC52P02Z`.
 
 Options:
 
@@ -335,8 +360,7 @@ sudo cryptsetup luksHeaderRestore \
 
 1. Never unplug while mounted: `umount`, then `cryptsetup close`.
 2. Address the disk by-id, never by `/dev/sdX`.
-3. Both scripts verify serial `WD-WXQ1AC52P02Z` and `TRAN=usb` before touching
-   anything. That check is what stops a wrong-disk wipe.
+3. Both scripts verify the drive serial `WD-WXQ1AC52P02Z` and `TRAN=usb` before they touch anything. They read the serial with `smartctl -i -d sat`, because the enclosure reports a placeholder serial to `lsblk` (section 1). That check is what stops a wrong-disk wipe. Do not delete it to make a script run.
 4. This disk is not a backup strategy by itself: it lives next to the machine it
    protects, so fire, theft and power events take both. The header file and
    passphrase must survive independently of this disk.
@@ -351,8 +375,11 @@ sudo cryptsetup luksHeaderRestore \
 
 | Symptom | Cause / fix |
 |---|---|
-| `Device or resource busy` when wiping | Desktop auto-mounted it: `udisksctl unmount -b /dev/sdb1` |
+| `Device or resource busy` when wiping | Desktop auto-mounted it: `udisksctl unmount -b /dev/disk/by-id/usb-JMicron_Generic_0123456789ABCDEF-0:0-part1` |
 | `cryptsetup: command not found` | `sudo apt install -y cryptsetup` |
+| `ERROR: smartctl not found` | `sudo apt install -y smartmontools` |
+| `ERROR: cannot read the drive serial` | The bridge refused ATA passthrough. Run `sudo smartctl -i -d sat /dev/disk/by-id/usb-JMicron_Generic_0123456789ABCDEF-0:0`. If that fails, try `-d sat,12`, then `-d usbjmicron`. Confirm the disk with `cryptsetup luksUUID` (section 3) and stop there. |
+| `ERROR: serial mismatch: got '0123456789ABCDEF'` | The script read the enclosure serial, not the drive serial. It means you run an older copy. Install `smartmontools` and use the copy in `scripts/usb-backup/`. |
 | Wrong passphrase / `Required key not available` | Check keyboard layout; fall back to the header backup |
 | Files owned by a number, not your name | uid mismatch → section 2, or `sudo chown -R $(id -u):$(id -g) <path>` |
 | `$MNT is not backed by /dev/mapper/backup` | Something else is mounted at `/mnt/backup`; `findmnt /mnt/backup` and unmount it |
@@ -368,3 +395,4 @@ sudo cryptsetup luksHeaderRestore \
 | Date | Action |
 |---|---|
 | 2026-11-20 | Disk wiped; GPT + LUKS2 (aes-xts-plain64, argon2id) + ext4 created; README, exclude list and scripts installed |
+| 2026-11-29 | Serial check changed to read the drive serial with `smartctl -i -d sat`. The enclosure reports the placeholder `0123456789ABCDEF` to `lsblk`, so the old check could never pass. `smartmontools` added to the install line. |

@@ -25,6 +25,10 @@
 
 set -euo pipefail
 
+# The JMicron enclosure does not pass the drive's ATA serial to the kernel. It
+# answers the SCSI serial request with the placeholder 0123456789ABCDEF, so that
+# placeholder is also part of the by-id name above. lsblk SERIAL therefore can
+# never match EXPECT_SERIAL. Read the serial from the drive with smartctl.
 DEV_BY_ID=/dev/disk/by-id/usb-JMicron_Generic_0123456789ABCDEF-0:0
 EXPECT_SERIAL=WD-WXQ1AC52P02Z
 MNT=/mnt/backup
@@ -41,6 +45,14 @@ TARGET_GROUP=$(id -gn "$TARGET_USER")
 
 die()  { printf '\033[1;31mERROR: %s\033[0m\n' "$*" >&2; exit 1; }
 step() { printf '\n\033[1;36m== %s\033[0m\n' "$*"; }
+
+# ATA serial of the drive behind the USB bridge. Returns an empty string when
+# the bridge refuses ATA passthrough or the drive does not answer.
+ata_serial() {
+    smartctl -i -d sat "$1" 2>/dev/null \
+        | awk -F': *' 'tolower($1) == "serial number" { print $2; exit }' \
+        | tr -d ' ' || true
+}
 
 usage() {
     sed -n '2,20p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
@@ -80,7 +92,11 @@ fi
 # ============================================================= local mode
 [[ -e $DEV_BY_ID ]] || die "$DEV_BY_ID not found - is the encrypted disk plugged in?"
 DEV=$(readlink -f "$DEV_BY_ID")
-SERIAL=$(lsblk -dno SERIAL "$DEV" | tr -d ' ')
+command -v smartctl >/dev/null \
+    || die "smartctl not found - install it: sudo apt install -y smartmontools"
+# shellcheck disable=SC2311 # the pipeline ends in '|| true', so it cannot fail
+SERIAL=$(ata_serial "$DEV")
+[[ -n $SERIAL ]] || die "cannot read the drive serial from $DEV - try: smartctl -i -d sat $DEV"
 [[ $SERIAL == "$EXPECT_SERIAL" ]] || die "serial mismatch: got '$SERIAL', expected $EXPECT_SERIAL"
 PART="${DEV}1"
 [[ -b $PART ]] || die "$PART not found - was 01-setup-disk.sh run?"
