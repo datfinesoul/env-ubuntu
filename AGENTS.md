@@ -128,7 +128,10 @@ Load the matching skill before acting:
 <!-- pi-questions:decision-rule:start -->
 ## Decision questions
 
-When the next step depends on a choice, call the `ask_user_question` tool before you continue, unless an exception below applies.
+Use `ask_user_question` only when missing information or an unresolved user decision materially affects the work.
+Do not ask the user to confirm a clear read-only request.
+Do not ask the user to repeat a decision they already made.
+Follow any separate access or approval requirements.
 Do not list open decisions as prose, except as allowed below.
 Write one short message before the tool call with the context the user needs to decide. It does not replace the tool call.
 Ask one question per tool call.
