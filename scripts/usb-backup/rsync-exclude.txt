@@ -1,0 +1,92 @@
+# rsync exclusion list — encrypted backup disk
+#
+# Basis: github/datfinesoul/env-ubuntu/scripts/perform-home-backup.bash
+# (that script had these inline; they live here now so you can edit them
+# without touching 02-run-backup.sh).
+#
+# Used via --exclude-from. Plain lines are exclude patterns, '#' is a comment.
+# A trailing '/' matches directories only. No leading '/' = match at any depth.
+#
+# IMPORTANT: 02-run-backup.sh uses --delete but NOT --delete-excluded.
+# So an excluded path is skipped during the copy and any old copy of it on the
+# disk is left alone. Editing this file cannot retroactively purge a backup.
+#
+# Anything listed here is NOT on your backup. See the "RESTORE GAPS" notes at
+# the bottom before you rely on this disk for disaster recovery.
+
+# ------------------------------------------------------- generic junk files
+*.deb
+*.dmg
+*.pkg
+*.tmp
+*.log
+.DS_Store
+lost+found/
+.rsync-partial/
+
+# ------------------------------------------------------------------- macOS
+.fseventsd/
+.Spotlight-V100/
+.Trashes/
+Library/Application Support/CrashReporter/
+Library/Caches/
+Library/Developer/Xcode/DerivedData/
+Library/Logs/
+Library/Preferences/ByHost/
+Library/Saved Application State/
+Library/WebKit/WebKitCache/
+
+# ------------------------------------------------- caches and build output
+.cache/
+.npm/
+.local/share/pnpm/
+.local/share/Trash/
+.terraform.d/plugin-cache/
+go/pkg/
+node_modules/
+**/node_modules/
+**/__pycache__/
+**/*.pyc
+**/.venv/
+.vscode/
+.next/cache/
+.aws-sam/aws-sam-cli-app-templates/
+.config/Code/logs/
+Downloads/temp/
+
+# -------------------------------------------------- app data, excluded by choice
+# Inherited from the base script's list. Each of these is a restore gap --
+# see the bottom of this file.
+.config/Jan/
+.config/Slack/
+.config/google-chrome/
+.lmstudio/
+.zoom/data/
+snap/
+.git/
+.ssh/
+
+# ============================================================ mesh notes
+#
+# RESTORE GAPS — deliberately not backed up, inherited from the base script:
+#
+#   .ssh/                 no SSH keys, config or known_hosts on this disk.
+#                         Restoring a dead machine will not bring them back.
+#                         This disk is LUKS-encrypted, so including them is
+#                         defensible: comment the line out to include.
+#
+#   .git/                 repositories are copied as working trees only, no
+#                         history. Anything not pushed to a remote is lost.
+#
+#   .config/google-chrome/
+#                         Chrome profile is not backed up: bookmarks, saved
+#                         passwords, extensions, sessions. Sync covers some of
+#                         this if you are signed in; otherwise it is gone.
+#
+#   .config/Slack/        workspace login state and local cache.
+#
+#   snap/                 snap app data (Firefox profile, Steam,
+#                         Thunderbird). Excluded by the base script.
+#
+# Additions not in the base script: **/__pycache__, **/*.pyc, **/.venv,
+# .local/share/Trash, lost+found, .rsync-partial. Remove them if unwanted.

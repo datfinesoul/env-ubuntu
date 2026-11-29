@@ -31,6 +31,12 @@ machine entry wins for the path it covers.
 
 Run `./test/run.bash` after you change the render or link scripts.
 
+## Scripts
+
+`scripts/` goes on `PATH` through `homelander/.bashrc/1-path-env-ubuntu-bin.bash`. A file in `scripts/` becomes a command in every new shell.
+
+`scripts/usb-backup/` holds the encrypted USB backup toolkit. A directory on `PATH` adds no commands, so names like `lock.sh` stay private. Unlock the disk with `sudo bash scripts/usb-backup/unlock.sh`, then run `sudo bash scripts/usb-backup/02-run-backup.sh`. The `README.md` in that directory covers the disk layout, the one-time setup, and the restore steps.
+
 ## Patches
 
 `patches/` holds `git format-patch` exports of edits that must survive a re-sync of vendored content under `homelander/_home/`.
