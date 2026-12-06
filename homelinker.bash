@@ -17,6 +17,7 @@ plugin_dir="${script_dir}/homelander/_home"
 target_dir="${HOME}"
 machine_home=""
 materialized_directories=(
+	".config/git"
 	".config/env-ubuntu"
 	".pi/agent"
 	".pi/agent/themes"

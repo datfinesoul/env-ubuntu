@@ -1,0 +1,2 @@
+# Local Claude settings must not enter any repository.
+**/.claude/settings.local.json

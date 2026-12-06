@@ -31,11 +31,17 @@ machine entry wins for the path it covers.
 
 Run `./test/run.bash` after you change the render or link scripts.
 
+## Git ignore
+
+`homelander/_home/.config/git/ignore` supplies the global Git ignore rules. The shared Git configuration points to `~/.config/git/ignore`. `homelinker.bash` links this file without replacing other files in `~/.config/git/`. An existing local ignore file stays unchanged.
+
 ## Scripts
 
 `scripts/` goes on `PATH` through `homelander/.bashrc/1-path-env-ubuntu-bin.bash`. A file in `scripts/` becomes a command in every new shell.
 
 `scripts/usb-backup/` holds the encrypted USB backup toolkit. A directory on `PATH` adds no commands, so names like `lock.sh` stay private. Unlock the disk with `sudo bash scripts/usb-backup/unlock.sh`, then run `sudo bash scripts/usb-backup/02-run-backup.sh`. The `README.md` in that directory covers the disk layout, the one-time setup, and the restore steps.
+
+`scripts/orca-automations/` holds the Orca terminal cleanup script. See its `README.md` for dry-run commands and protected run options.
 
 ## Patches
 
