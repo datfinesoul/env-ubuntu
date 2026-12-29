@@ -1,0 +1,894 @@
+_core.bash	rationale	# Sourced scripts, can use 'return'. In order to not exit the sourced script
+_core.bash	rationale	#   the 'return test' happens in a subshell
+functions/aws-assume.bash	url-reference	# the . /dev/stdin <<< "$(cat <())" hack is for OSX bash 3.2
+functions/aws-assume.bash	url-reference	# https://stackoverflow.com/questions/32596123/why-source-command-doesnt-work-with-process-substitution-in-bash-3-2
+functions/aws-clear-env.bash	contract	#mapfile -t VARS < <(env | awk -F'=' '/^AWS_/ {print $1}')
+functions/aws-sso-creds.bash	url-reference	# the . /dev/stdin <<< "$(cat <())" hack is for OSX bash 3.2
+functions/aws-sso-creds.bash	url-reference	# https://stackoverflow.com/questions/32596123/why-source-command-doesnt-work-with-process-substitution-in-bash-3-2
+functions/bw-env.bash	ordered-list	# 1. if fields object exists
+functions/bw-env.bash	ordered-list	# 2. combine id and name with:
+functions/bw-env.bash	ordered-list	#    1. take the fields object
+functions/bw-env.bash	ordered-list	#    2. convert array of fields into object with fields
+functions/bw-env.bash	ordered-list	#    3. pick only type = "env" and name = "<input>"
+functions/bw-env.bash	ordered-list	#    4. delete undesired fields
+functions/bw-env.bash	ordered-list	# 3. create a list of key=value strings export
+functions/coauthor.bash	rationale	# Use the regular git command if:
+functions/coauthor.bash	rationale	# - This is not a GIT repo (so that you get normal errors)
+functions/coauthor.bash	rationale	# - This repo has not yet had a commit
+functions/gs.bash	example/spec	# Parse current repo-relative path into array
+functions/gs.bash	example/spec	# Example: if current path is project/src/utils, then dirs=["project","src","utils"]
+functions/gs.bash	order/spec	# Traversal proceeds from current directory up to repo root
+functions/gs.bash	order/spec	# For project/src/utils, checks _gs dirs in this order:
+functions/gs.bash	order/spec	#  1. project/src/utils/_gs
+functions/gs.bash	order/spec	#  2. project/src/_gs
+functions/gs.bash	order/spec	#  3. project/_gs
+functions/gs.bash	order/spec	#  4. _gs (repo root)
+functions/gs.bash	constraint	# Output: directories are shown closest-first with their unique commands
+functions/gs.bash	constraint	# When a command appears in multiple _gs dirs, only the closest occurrence is shown
+functions/profile.bash	url-reference	# Need to look at Darwin options for keyctl
+functions/profile.bash	url-reference	# → security add-generic-password -U -a bitwarden -s bw_session -w testme
+functions/profile.bash	url-reference	# → security find-generic-password -a bitwarden -s bw_session -w
+functions/profile.bash	url-reference	# https://www.netmeister.org/blog/keychain-passwords.html
+homelander/.bashrc/bash-history.bash	constraint	# Never overwrise history, always append
+homelander/.bashrc/bash-history.bash	constraint	# Remove a failed command only when Bash added one history entry.
+homelander/.bashrc/docker-minikube.bash	constraint	# Using minikube for docker is only needed on mac ATM
+homelander/.bashrc/jq-colors.bash	order/spec	#To configure alternative colors just set the JQ_COLORS environment variable to colon-delimited list of partial terminal escape sequences like "1;31", in this order:
+homelinker.bash	constraint	# A shared directory that the machine overlay adds an entry below must be
+homelinker.bash	constraint	# materialized, so the machine entry can sit next to the shared entries.
+homelinker.bash	contract	# LEGACY MIGRATION SUPPORT
+homelinker.bash	contract	#
+homelinker.bash	contract	# Older versions of homelinker represented a repository-owned directory as a
+homelinker.bash	contract	# real directory tree containing individual symlinks for its files. The current
+homelinker.bash	contract	# approach links the repository-owned directory itself, which is much faster.
+homelinker.bash	contract	# is_managed_container identifies those previously materialized trees so
+homelinker.bash	contract	# link_entry can migrate them to a single directory symlink without deleting
+homelinker.bash	contract	# local files.
+homelinker.bash	contract	# Once every computer has run this migration successfully, remove the
+homelinker.bash	contract	# is_managed_container function and the marked LEGACY MIGRATION branch in
+homelinker.bash	contract	# link_entry. Existing directory conflicts will then take the normal,
+homelinker.bash	contract	# conservative `skip` path.
+homelinker.bash	contract	# Arguments:
+homelinker.bash	contract	#   $1 (source) - repository directory that the new symlink will point to
+homelinker.bash	contract	#   $2 (target) - existing directory under the target root that may be replaced
+homelinker.bash	contract	# Returns success only when every entry below target is one of:
+homelinker.bash	contract	#   * a real directory, used only to organize managed links; or
+homelinker.bash	contract	#   * a symlink that resolves to source itself or to something below source.
+homelinker.bash	contract	# A regular file, special file, broken link, or link outside source returns
+homelinker.bash	contract	# failure. link_entry then preserves the entire target directory. An empty
+homelinker.bash	contract	# target is considered safe because it contains no local state to preserve.
+homelinker.bash	contract	# find emits NUL-delimited names so paths with spaces or newlines work.
+homelinker.bash	contract	# Process substitution keeps the loop in this shell, so `return 1` returns
+homelinker.bash	contract	# from this function rather than from a pipeline subshell.
+homelinker.bash	constraint	# Avoid a simple string-prefix test: /source-other is not below /source.
+installers/_core.bash	rationale	# Sourced scripts, can use 'return'. In order to not exit the sourced script
+installers/_core.bash	rationale	#   the 'return test' happens in a subshell
+installers/_logging.bash	rationale	# Check if stderr is a terminal (since our logging goes to stderr)
+installers/_logging.bash	rationale	# Need to save stderr to fd3, since it's redirected globally later
+installers/ast-grep.manual.bash	constraint	# The zip also contains a deprecated `sg` shim. Do not install it: it would shadow /usr/bin/sg.
+installers/bw.manual.bash	url-reference	# https://github.com/nvm-sh/nvm#default-global-packages-from-file-while-installing
+installers/caddy.manual.bash	note	# NOTE: sometimes you need ${kernel_name,,}
+installers/cf-terraforming.manual.bash	note	# NOTE: sometimes you need ${kernel_name,,}
+installers/conftest.manual.bash	note	# NOTE: sometimes you need ${kernel_name,,}
+installers/dive.manual.bash	url-reference	# https://github.com/wagoodman/dive
+installers/gdsservice.manual.bash	note	# NOTE: sometimes you need ${kernel_name,,}
+installers/git-delta.manual.bash	note	# NOTE: sometimes you need ${kernel_name,,}
+installers/granted-cli.manual.bash	note	# NOTE: sometimes you need ${kernel_name,,}
+installers/iamlive.manual.bash	note	# NOTE: sometimes you need ${kernel_name,,}
+installers/kitty.manual.bash	url-reference	# https://specifications.freedesktop.org/desktop-entry-spec/desktop-entry-spec-latest.html
+installers/nvm.manual.bash	note	# NOTE: sometimes you need ${kernel_name,,}
+installers/opentofu.manual.bash	note	# NOTE: sometimes you need ${kernel_name,,}
+installers/patch/gh-key.bash	constraint	# Set keyring path based on existence of /usr/share/keyrings/githubcli-archive-keyring.gpg
+installers/patch/gh-key.bash	constraint	# If it is in the old location, use that, otherwise always use the new location.
+installers/typora.manual.bash	constraint	# Update package list only if repository was modified
+installers/yq.manual.bash	note	# NOTE: sometimes you need ${kernel_name,,}
+mac-bootstrap.bash	url-reference	# # type git
+mac-bootstrap.bash	url-reference	# #   that installs development tools
+mac-bootstrap.bash	url-reference	# # then clone
+mac-bootstrap.bash	url-reference	# /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+machine.bash	ordered-list	#
+machine.bash	ordered-list	# Machine profile helpers. Source this file after _core.bash.
+machine.bash	ordered-list	# Machine identity comes from, highest precedence first:
+machine.bash	ordered-list	#   1. an explicit name passed to resolve_machine
+machine.bash	ordered-list	#   2. ENV_UBUNTU_MACHINE
+machine.bash	ordered-list	#   3. ~/.config/env-ubuntu/machine
+machine.bash	ordered-list	# A profile lives at homelander/_machines/<name>/ with an optional _home
+machine.bash	ordered-list	# overlay and an optional _patch directory.
+pi-settings.bash	ordered-list	# Renders ~/.pi/agent/settings.json from the shared base plus one machine patch.
+pi-settings.bash	ordered-list	#
+pi-settings.bash	ordered-list	# This is the single declaration point for the Pi settings mapping. The shared
+pi-settings.bash	ordered-list	# base holds keys that are the same on every machine. The machine patch holds
+pi-settings.bash	ordered-list	# keys that differ. Runtime keys written by Pi, such as lastChangelogVersion and
+pi-settings.bash	ordered-list	# extensionChangelogVersions, appear in neither, so they stay in the live file.
+pi-settings.bash	ordered-list	# The theme key is owned by the color-theme function, so it stays local too.
+pi-settings.bash	ordered-list	# Machine identity comes from, highest precedence first:
+pi-settings.bash	ordered-list	#   1. --machine <name>
+pi-settings.bash	ordered-list	#   2. ENV_UBUNTU_MACHINE
+pi-settings.bash	ordered-list	#   3. ~/.config/env-ubuntu/machine
+pi-settings.bash	ordered-list	# The resolved name is written back to the local machine file on success.
+render.bash	constraint	# Renders a JSON settings file from a shared base and a machine patch.
+render.bash	constraint	#
+render.bash	constraint	# Contract:
+render.bash	constraint	#   desired = deep_merge(base, patch)      # patch wins, arrays replace
+render.bash	constraint	#   result  = deep_merge(target, desired)  # desired wins, target-only keys stay
+render.bash	constraint	# Keys in base or patch are managed. Keys in neither are owned by the app or
+render.bash	constraint	# the user, so they survive a render. A "null" patch value does not delete a
+render.bash	constraint	# key yet; that policy is still an open question.
+render.bash	constraint	# The target is written only when its content changes, so a second run is a
+render.bash	constraint	# no-op. The write is atomic: a temporary file in the target directory, then a
+render.bash	constraint	# rename. An existing target keeps its mode. A new target gets mode 0600
+render.bash	constraint	# because settings files can hold sensitive values.
+scripts/acp-new.bash	constraint	# Own the destination before installing a cleanup trap. Never remove an existing path.
+scripts/aws-ec2-connect.bash	constraint	# Default to the most-used account for this org. When no account has
+scripts/aws-ec2-connect.bash	constraint	# been used yet for this org, present the candidate list in its natural
+scripts/aws-ec2-connect.bash	constraint	# order with no preselected default. Otherwise the most-used account is
+scripts/aws-ec2-connect.bash	constraint	# moved to the top of the candidate list so it is visually preselected.
+scripts/aws-ec2-connect.bash	constraint	# Default to the most-used region for this account. When no region has
+scripts/aws-ec2-connect.bash	constraint	# been used yet for this account, present the candidate list in its
+scripts/aws-ec2-connect.bash	constraint	# natural order with no preselected default. Otherwise the most-used
+scripts/aws-ec2-connect.bash	constraint	# region is moved to the top of the candidate list so it is visually
+scripts/aws-ec2-connect.bash	constraint	# preselected.
+scripts/aws-ec2-connect.bash	constraint	# AWS `--output text` is tab-delimited; keep tabs as the field separator so
+scripts/aws-ec2-connect.bash	constraint	# instance names containing spaces don't corrupt the columns.
+scripts/aws-ec2-connect.bash	constraint	# Each menu line is: <aligned display>\t<instance_id>\t<instance_name>\t<image_id>
+scripts/aws-ec2-connect.bash	constraint	# fzf displays only the first (aligned) field; the trailing tab-delimited
+scripts/aws-ec2-connect.bash	constraint	# fields carry the real values so we never re-parse the display text.
+scripts/aws-fingerprint.bash	url-reference	#https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/verify-keys.html
+scripts/epoch.bash	rationale	# shift so that any options after $1 are now passed to date for decoding
+scripts/get-profile-files.bash	url-reference	# http://redsymbol.net/articles/unofficial-bash-strict-mode/
+scripts/get-profile-files.bash	ordered-list	# 1. obtain array of ssh keys from bitwarden
+scripts/get-profile-files.bash	ordered-list	# 2. one base64 value per item for easier looping
+scripts/get-profile-ssh-keys.bash	url-reference	# http://redsymbol.net/articles/unofficial-bash-strict-mode/
+scripts/get-profile-ssh-keys.bash	ordered-list	# 1. obtain array of ssh keys from bitwarden
+scripts/get-profile-ssh-keys.bash	ordered-list	# 2. one base64 value per item for easier looping
+scripts/gh-user-activity.bash	constraint	#
+scripts/gh-user-activity.bash	constraint	# gh-user-activity.bash — High-level snapshot of a GitHub user's issue and PR
+scripts/gh-user-activity.bash	constraint	# activity over a recent time window.
+scripts/gh-user-activity.bash	constraint	# In one sentence: given a GitHub username, it lists every issue and pull
+scripts/gh-user-activity.bash	constraint	# request that user participated in — tagged with *how* they participated
+scripts/gh-user-activity.bash	constraint	# (authored, assigned, mentioned, commented, reviewed, review-requested) —
+scripts/gh-user-activity.bash	constraint	# updated within the last N days, and prints a compact, skimmable report.
+scripts/gh-user-activity.bash	constraint	# Strategy: GitHub search can't tell you *why* an item matched, only that it
+scripts/gh-user-activity.bash	constraint	# did. So instead of one `--involves` query, we run one targeted search per
+scripts/gh-user-activity.bash	constraint	# participation role (--author, --assignee, --mentions, --commenter, and
+scripts/gh-user-activity.bash	constraint	# --reviewed-by for PRs) and merge the results by URL, unioning the roles. An
+scripts/gh-user-activity.bash	constraint	# item you both authored and reviewed shows up once, tagged with both roles.
+scripts/gh-user-activity.bash	constraint	# Bonus: `--involves` alone misses reviews entirely, so the per-role approach
+scripts/gh-user-activity.bash	constraint	# is also more complete.
+scripts/gh-user-activity.bash	constraint	# REVIEW REQUESTS: --review-requested is passive (someone asked *them* to
+scripts/gh-user-activity.bash	constraint	# review), not something they did, so it's off by default. With
+scripts/gh-user-activity.bash	constraint	# --review-requested we run a 6th search and list PRs whose ONLY role is
+scripts/gh-user-activity.bash	constraint	# review-requested in a separate section — a clean "still waiting on you"
+scripts/gh-user-activity.bash	constraint	# queue. Anything they've also touched stays in the main lists instead.
+scripts/gh-user-activity.bash	constraint	# COST NOTE: this is 5 search calls per run (6 with --review-requested). The
+scripts/gh-user-activity.bash	constraint	# search endpoint is rate-limited separately (~30 requests/min), so a single
+scripts/gh-user-activity.bash	constraint	# user is cheap, but don't loop this over hundreds of users without pacing.
+scripts/gh-user-activity.bash	constraint	# NOTE ON THE WINDOW: the filter is on *updated* time, not created time. A
+scripts/gh-user-activity.bash	constraint	# months-old issue that got a comment yesterday will (correctly) show up,
+scripts/gh-user-activity.bash	constraint	# because the point is recent activity, not recent creation.
+scripts/gh-user-activity.bash	constraint	# NOTE ON LIMITS: GitHub search returns at most 1000 results and rate-limits
+scripts/gh-user-activity.bash	constraint	# the search endpoint separately (~30 req/min). --limit caps how many items we
+scripts/gh-user-activity.bash	constraint	# pull; if you hit the cap the report says so, so you can narrow the window.
+scripts/gh-user-activity.bash	constraint	# Usage:
+scripts/gh-user-activity.bash	constraint	#   ./gh-user-activity.bash USERNAME [--days N] [--limit N] [--review-requested]
+scripts/gh-user-activity.bash	constraint	#                                    [--json] [-o OUTFILE]
+scripts/gh-user-activity.bash	constraint	# Examples:
+scripts/gh-user-activity.bash	constraint	#   ./gh-user-activity.bash datfinesoul
+scripts/gh-user-activity.bash	constraint	#   ./gh-user-activity.bash datfinesoul --days 14 --review-requested
+scripts/gh-user-activity.bash	constraint	#   ./gh-user-activity.bash datfinesoul --json -o activity.json
+scripts/gh-user-activity.bash	constraint	# Output: by default a human-readable report on stdout, each item tagged with
+scripts/gh-user-activity.bash	constraint	# a `roles` list. With --json, a JSON array of the raw items (each with a
+scripts/gh-user-activity.bash	constraint	# `roles` array) instead. All log/progress lines are timestamped and go to
+scripts/gh-user-activity.bash	constraint	# stderr, so stdout stays clean and pipeable.
+scripts/gh-user-activity.bash	constraint	# Compatibility: Linux and macOS. Requires: gh, jq.
+scripts/gh-user-activity.bash	constraint	# ---- color setup ----------------------------------------------------------
+scripts/gh-user-activity.bash	constraint	# Only colorize a report going to an interactive terminal. Honor NO_COLOR,
+scripts/gh-user-activity.bash	constraint	# and never colorize JSON or file output (would corrupt it).
+scripts/gh-user-activity.bash	constraint	# One search per participation role. Fields: ROLE, gh subcommand, and the flag
+scripts/gh-user-activity.bash	constraint	# that scopes the search to USER. The "issues" subcommand uses --include-prs so
+scripts/gh-user-activity.bash	constraint	# a role can match both issues and PRs; review roles are PR-only by nature.
+scripts/gh-user-activity.bash	constraint	# review-requested is passive, so it's only fetched when explicitly requested.
+scripts/gh-user-activity.bash	constraint	# Tag every item with this role, force isPullRequest true for PR-only
+scripts/gh-user-activity.bash	constraint	# searches, and append one object per line for later merging.
+scripts/gh-user-activity.bash	constraint	# Rate limit AFTER + timing. Called on every exit path so the accounting is
+scripts/gh-user-activity.bash	constraint	# always reported.
+scripts/gh-user-activity.bash	contract	# Human-readable report. Normalise repo/author (search may return null author
+scripts/gh-user-activity.bash	contract	# for ghosted accounts). "Direct" items (any of authored/assigned/mentioned/
+scripts/gh-user-activity.bash	contract	# commented/reviewed) drive the PR and Issue sections; PRs whose ONLY role is
+scripts/gh-user-activity.bash	contract	# review-requested are broken out into their own section. Color codes are
+scripts/gh-user-activity.bash	contract	# passed in and are empty strings when color is disabled.
+scripts/git-batch-clone.bash	url-reference	# http://redsymbol.net/articles/unofficial-bash-strict-mode/
+scripts/git-check-access.bash	contract	# TODO: make output return: none, http, ssh, full
+scripts/git-sub-issues.bash	constraint	# Validate required arguments
+scripts/history-compression.bash	self-read-help	# Parse CLI flags
+scripts/history-compression.bash	self-read-help	# Resolve and validate target history file
+scripts/history-compression.bash	self-read-help	# Stage a scratch file; cleanup is registered only when we actually mutate
+scripts/history-compression.bash	self-read-help	# Collapse duplicates; keep each command's last occurrence and timestamp in file order.
+scripts/history-compression.bash	self-read-help	# Measure how many lines the cleanup will remove
+scripts/history-compression.bash	self-read-help	# Exit early when the file is already clean
+scripts/history-compression.bash	self-read-help	# Default to a preview; only mutate when explicitly asked
+scripts/history-compression.bash	self-read-help	# Snapshot the original, then atomically swap in the deduped file
+scripts/history-compression.bash	self-read-help	# When sourced, refresh the live shell's history
+scripts/markdown-table.bash	self-read-help	# Usage: markdown-table -COLUMNS [CELLS]
+scripts/markdown-table.bash	self-read-help	#        markdown-table -sSEPARATOR < file
+scripts/markdown-table.bash	self-read-help	#
+scripts/markdown-table.bash	self-read-help	# NAME
+scripts/markdown-table.bash	self-read-help	#   markdown-table -- generate markdown tables
+scripts/markdown-table.bash	self-read-help	# SYNOPSIS
+scripts/markdown-table.bash	self-read-help	#   markdown-table -COLUMNS [CELLS]
+scripts/markdown-table.bash	self-read-help	#   markdown-table -sSEPARATOR < file
+scripts/markdown-table.bash	self-read-help	# DESCRIPTION
+scripts/markdown-table.bash	self-read-help	#   markdown-table helps generate markdown tables. Manually supply arguments
+scripts/markdown-table.bash	self-read-help	#   and a column count to generate a table, or pass in a delimited file to
+scripts/markdown-table.bash	self-read-help	#   convert to a table.
+scripts/markdown-table.bash	self-read-help	# OPTIONS
+scripts/markdown-table.bash	self-read-help	#   -COLUMNS
+scripts/markdown-table.bash	self-read-help	#       Number of columns to include in output.
+scripts/markdown-table.bash	self-read-help	#   -sSEPARATOR
+scripts/markdown-table.bash	self-read-help	#       String used to separate columns in input files.
+scripts/markdown-table.bash	self-read-help	#   --csv
+scripts/markdown-table.bash	self-read-help	#       Shortcut for `-s,` to parse CSV files. Note that this is a "dumb" CSV
+scripts/markdown-table.bash	self-read-help	#       parser -- it won't work if your cells contain commas!
+scripts/markdown-table.bash	self-read-help	#   --tsv
+scripts/markdown-table.bash	self-read-help	#       Shortcut for `-s$'\t'` to parse TSV files.
+scripts/markdown-table.bash	self-read-help	#   -h, --help
+scripts/markdown-table.bash	self-read-help	#       Prints help text and exits.
+scripts/markdown-table.bash	self-read-help	# EXAMPLES
+scripts/markdown-table.bash	self-read-help	#   Build a 4 column markdown table from arguments:
+scripts/markdown-table.bash	self-read-help	#     markdown-table -4 \
+scripts/markdown-table.bash	self-read-help	#       "Heading 1"  "Heading 2" "Heading 3" "Heading 4" \
+scripts/markdown-table.bash	self-read-help	#       "Hi"         "There"     "From"      "Markdown!" \
+scripts/markdown-table.bash	self-read-help	#       "Everything" "Is"        "So"        "Nicely Aligned!"
+scripts/markdown-table.bash	self-read-help	#   Convert a CSV file into a markdown table:
+scripts/markdown-table.bash	self-read-help	#     markdown-table -s, < some.csv
+scripts/markdown-table.bash	self-read-help	#     markdown-table --csv < some.csv
+scripts/markdown-table.bash	self-read-help	#   Convert a TSV file into a markdown table:
+scripts/markdown-table.bash	self-read-help	#     markdown-table -s$'\t' < test.tsv
+scripts/markdown-table.bash	self-read-help	#     markdown-table --tsv < test.tsv
+scripts/markdown-table.bash	self-read-help	# Call this script with DEBUG=1 to add some debugging output
+scripts/markdown-table.bash	self-read-help	# Echoes given args to STDERR
+scripts/markdown-table.bash	self-read-help	# $@ - args to pass to echo
+scripts/markdown-table.bash	self-read-help	# Print the help text for this program
+scripts/markdown-table.bash	self-read-help	# $1 - flag used to ask for help ("-h" or "--help")
+scripts/markdown-table.bash	self-read-help	# Returns the highest number in the given arguments
+scripts/markdown-table.bash	self-read-help	# $@ - one or more numeric arguments
+scripts/markdown-table.bash	self-read-help	# Formats a table in markdown format
+scripts/markdown-table.bash	self-read-help	# $1 - field separator string
+scripts/markdown-table.bash	self-read-help	# First pass to get column lengths
+scripts/markdown-table.bash	self-read-help	# Second pass writes each row
+scripts/markdown-table.bash	self-read-help	# If this is the first row, print the header dashes
+scripts/markdown-table.bash	self-read-help	# Main program
+scripts/pr-thing.bash	constraint	#
+scripts/pr-thing.bash	constraint	# index-org-prs.sh — Index open PRs across the repos in a GitHub org.
+scripts/pr-thing.bash	constraint	# In one sentence: it's a rate-limit-conscious org-wide "open PR dashboard"
+scripts/pr-thing.bash	constraint	# generator that favors recently-active repos to stay fast and cheap, while
+scripts/pr-thing.bash	constraint	# being upfront about what it might skip.
+scripts/pr-thing.bash	constraint	# Strategy: a nested GraphQL query, paginated manually over the repo list,
+scripts/pr-thing.bash	constraint	# ordered by PUSHED_AT (newest first). By default it only scans repos pushed
+scripts/pr-thing.bash	constraint	# within the last 15 days and STOPS as soon as it crosses that boundary, so
+scripts/pr-thing.bash	constraint	# on a 2,000-repo org you typically touch a few pages instead of ~40.
+scripts/pr-thing.bash	constraint	# Each in-window repo brings back up to 100 open PRs in the same round trip.
+scripts/pr-thing.bash	constraint	# Repos with >100 open PRs are truncated at 100 (by design); the script warns
+scripts/pr-thing.bash	constraint	# you which ones were capped so you can follow up.
+scripts/pr-thing.bash	constraint	# COST NOTE: the big GraphQL point driver is nested connections. Labels are
+scripts/pr-thing.bash	constraint	# OFF by default because labels(first:20) under pullRequests(first:100) forces
+scripts/pr-thing.bash	constraint	# the cost formula to assume PAGE_SIZE x 100 PR nodes, pushing each page from
+scripts/pr-thing.bash	constraint	# ~1 point to ~50. Add --labels only if you need them.
+scripts/pr-thing.bash	constraint	# About --page-size (-n): how many repos are fetched per round trip.
+scripts/pr-thing.bash	constraint	#   Higher  -> fewer requests, but heavier server-side work per query and more
+scripts/pr-thing.bash	constraint	#              timeout risk. Lower -> safer, more round trips. 25-50 is the
+scripts/pr-thing.bash	constraint	#              sweet spot.
+scripts/pr-thing.bash	constraint	# About --since-days: size of the pushed-at window (default 15). Use 0 (or
+scripts/pr-thing.bash	constraint	#   --all) to scan every repo with no early break. NOTE: this filters on repo
+scripts/pr-thing.bash	constraint	#   push activity, so an open-but-untouched PR on an otherwise dormant repo
+scripts/pr-thing.bash	constraint	#   will be skipped. Widen the window or use --all if you need the full set.
+scripts/pr-thing.bash	constraint	# Usage:
+scripts/pr-thing.bash	constraint	#   ./index-org-prs.sh ORG [-o OUTFILE] [-n PAGE_SIZE] [--since-days N]
+scripts/pr-thing.bash	constraint	#                          [--all] [--labels] [--include-archived]
+scripts/pr-thing.bash	constraint	# Examples:
+scripts/pr-thing.bash	constraint	#   ./index-org-prs.sh acme-corp
+scripts/pr-thing.bash	constraint	#   ./index-org-prs.sh acme-corp --since-days 30 --labels -o prs.json
+scripts/pr-thing.bash	constraint	#   ./index-org-prs.sh acme-corp --all
+scripts/pr-thing.bash	constraint	# Output: a JSON array of PR objects, each annotated with its repository,
+scripts/pr-thing.bash	constraint	# written to OUTFILE if given, otherwise stdout. All log/progress lines are
+scripts/pr-thing.bash	constraint	# timestamped and go to stderr, so stdout stays clean JSON.
+scripts/pr-thing.bash	constraint	# Compatibility: Linux and macOS. Requires: gh, jq, and Bash 4+ (for
+scripts/pr-thing.bash	constraint	# mapfile). macOS ships Bash 3.2, so use a Homebrew Bash there if needed.
+scripts/pr-thing.bash	constraint	# Empty cutoff = no window (scan all). Otherwise an ISO-8601 UTC boundary.
+scripts/pr-thing.bash	constraint	# String comparison of fixed-width UTC timestamps is chronological.
+scripts/pr-thing.bash	constraint	# Flatten in-window repos -> one PR object per line. labels key only appears
+scripts/pr-thing.bash	constraint	# when it was actually fetched.
+scripts/pr-thing.bash	constraint	# Early break: we crossed the pushed-at boundary (only when windowing).
+scripts/pr-thing.bash	contract	#jq -r '.[] | [.repository, (.number|tostring), (.author // "—"), .title, .url, tojson] | @tsv' /tmp/out.json | fzf --delimiter='\t'       --with-nth=1,2,3,4       --nth=1,3       --header='type to filter by repo or author · enter to pick'       --preview='printf %s {6} | jq .'       --preview-window='right,55%,wrap' | awk -F'\t' '{ print $1 " #" $2 "  " $5 }'
+scripts/shot.bash	constraint	# flameshot shows a desktop toast for every capture. Add the opt-out once and
+scripts/shot.bash	constraint	# never override a value the user already set.
+scripts/shot.bash	constraint	# Wait for flameshot to drop a new, non-empty, settled image in the pictures
+scripts/shot.bash	constraint	# directory. flameshot never exits on its own, so the caller kills it.
+scripts/starship-repo-path.bash	ordered-list	# Starship directory display, relative to the immediate superproject when present.
+scripts/starship-repo-path.bash	ordered-list	#
+scripts/starship-repo-path.bash	ordered-list	# Uninstall (from the repository root):
+scripts/starship-repo-path.bash	ordered-list	# 1. Edit homelander/_home/.config/starship.toml:
+scripts/starship-repo-path.bash	ordered-list	#    - Remove the top-level `format` override (restores Starship's default).
+scripts/starship-repo-path.bash	ordered-list	#    - Remove [custom.super_root] and [custom.repo_path], including their options.
+scripts/starship-repo-path.bash	ordered-list	#    - Remove `disabled = true` from [directory]; keep its other options.
+scripts/starship-repo-path.bash	ordered-list	#      In particular, truncate_to_repo = false restores normal full paths.
+scripts/starship-repo-path.bash	ordered-list	# 2. Delete this script: rm scripts/starship-repo-path.bash
+scripts/starship-repo-path.bash	ordered-list	# The next prompt uses the restored built-in directory module. No shell restart
+scripts/starship-repo-path.bash	ordered-list	# is required. Do not reset unrelated configuration changes.
+scripts/usb-backup/01-setup-disk.sh	constraint	# 01-setup-disk.sh -- ONE-TIME, DESTRUCTIVE.
+scripts/usb-backup/01-setup-disk.sh	constraint	# Wipes the USB disk, creates GPT + LUKS2 + ext4, mounts it at /mnt/backup,
+scripts/usb-backup/01-setup-disk.sh	constraint	# and installs README.md, rsync-exclude.txt and these scripts onto the disk.
+scripts/usb-backup/01-setup-disk.sh	constraint	#
+scripts/usb-backup/01-setup-disk.sh	constraint	# Run:  sudo bash scripts/usb-backup/01-setup-disk.sh
+scripts/usb-backup/01-setup-disk.sh	constraint	# Undo: nothing. Everything on the backup disk is destroyed.
+scripts/usb-backup/01-setup-disk.sh	rationale	# The JMicron enclosure does not pass the drive's ATA serial to the kernel. It
+scripts/usb-backup/01-setup-disk.sh	rationale	# answers the SCSI serial request with the placeholder 0123456789ABCDEF, so that
+scripts/usb-backup/01-setup-disk.sh	rationale	# placeholder is also part of the by-id name above. lsblk SERIAL therefore can
+scripts/usb-backup/01-setup-disk.sh	rationale	# never match EXPECT_SERIAL. Read the serial from the drive with smartctl.
+scripts/usb-backup/02-run-backup.sh	constraint	# 02-run-backup.sh
+scripts/usb-backup/02-run-backup.sh	constraint	#
+scripts/usb-backup/02-run-backup.sh	constraint	# Derived from github/datfinesoul/env-ubuntu/scripts/perform-home-backup.bash.
+scripts/usb-backup/02-run-backup.sh	constraint	# Backs up one machine's home into its own machine-specific directory on the
+scripts/usb-backup/02-run-backup.sh	constraint	# encrypted disk:
+scripts/usb-backup/02-run-backup.sh	constraint	#     /mnt/backup/<machine>/home/<user>/
+scripts/usb-backup/02-run-backup.sh	constraint	#     /mnt/backup/<machine>/LAST-BACKUP.txt
+scripts/usb-backup/02-run-backup.sh	constraint	# Usage (as root):
+scripts/usb-backup/02-run-backup.sh	constraint	#     sudo bash scripts/usb-backup/02-run-backup.sh --dry-run
+scripts/usb-backup/02-run-backup.sh	constraint	#     sudo bash scripts/usb-backup/02-run-backup.sh
+scripts/usb-backup/02-run-backup.sh	constraint	#     sudo bash scripts/usb-backup/02-run-backup.sh --machine penguin-desktop --src /home/datfinesoul
+scripts/usb-backup/02-run-backup.sh	constraint	#     sudo bash scripts/usb-backup/02-run-backup.sh --remote user@host:/srv/backup   # ssh, no LUKS
+scripts/usb-backup/02-run-backup.sh	constraint	# Changes from the base script:
+scripts/usb-backup/02-run-backup.sh	constraint	#   - no -z:      this destination is a local USB disk, compression only burns CPU
+scripts/usb-backup/02-run-backup.sh	constraint	#   - no --delete-excluded: excluded paths are skipped but never purged from an
+scripts/usb-backup/02-run-backup.sh	constraint	#                 existing backup, so a changed exclude list cannot destroy old data
+scripts/usb-backup/02-run-backup.sh	constraint	#   - excludes moved to rsync-exclude.txt so they can be edited without the script
+scripts/usb-backup/02-run-backup.sh	constraint	#   - -HAX added: hard links, ACLs, xattrs
+scripts/usb-backup/02-run-backup.sh	constraint	#   - --numeric-ids kept explicit: uid 1001 here, 1000 on the other machine
+scripts/usb-backup/02-run-backup.sh	constraint	#   - --one-file-system: never wander into another mount
+scripts/usb-backup/02-run-backup.sh	rationale	# The JMicron enclosure does not pass the drive's ATA serial to the kernel. It
+scripts/usb-backup/02-run-backup.sh	rationale	# answers the SCSI serial request with the placeholder 0123456789ABCDEF, so that
+scripts/usb-backup/02-run-backup.sh	rationale	# placeholder is also part of the by-id name above. lsblk SERIAL therefore can
+scripts/usb-backup/02-run-backup.sh	rationale	# never match EXPECT_SERIAL. Read the serial from the drive with smartctl.
+scripts/usb-backup/02-run-backup.sh	constraint	# The mount point must really be the encrypted filesystem
+scripts/usb-backup/02-run-backup.sh	constraint	# 711, not 700: the invoking user must be able to traverse into scratch/ below
+scripts/usb-backup/02-run-backup.sh	constraint	# it, while the directory itself stays unlistable for everyone else.
+scripts/usb-backup/02-run-backup.sh	constraint	# scratch/: created once, then left alone (never touched by --delete)
+scripts/usb-backup/02-run-backup.sh	constraint	# shared/: deliberate cross-machine exchange area, mode 0777.
+scripts/usb-backup/02-run-backup.sh	constraint	# No sticky bit on purpose: either machine's user may delete the other's files.
+scripts/usb-backup/02-run-backup.sh	constraint	# Created if missing, never cleaned: nothing here is part of any mirror.
+scripts/usb-backup/lock.sh	constraint	# lock.sh -- unmount the backup disk and close the LUKS container.
+scripts/usb-backup/lock.sh	constraint	# Run this before unplugging, always.
+scripts/usb-backup/lock.sh	constraint	#
+scripts/usb-backup/lock.sh	constraint	# Run:  sudo bash scripts/usb-backup/lock.sh
+scripts/usb-backup/unlock.sh	constraint	# unlock.sh -- find the encrypted backup disk, unlock it, mount it.
+scripts/usb-backup/unlock.sh	constraint	# Nothing to remember: it looks for LUKS containers on USB disks and only
+scripts/usb-backup/unlock.sh	constraint	# accepts one of them. The passphrase is the only secret involved.
+scripts/usb-backup/unlock.sh	constraint	#
+scripts/usb-backup/unlock.sh	constraint	# Run:  sudo bash scripts/usb-backup/unlock.sh
+scripts/usb-backup/unlock.sh	constraint	#       sudo bash scripts/usb-backup/unlock.sh \
+scripts/usb-backup/unlock.sh	constraint	#            --device /dev/disk/by-id/usb-JMicron_Generic_0123456789ABCDEF-0:0-part1
+test/acp-new.test.bash	test-spec	# Redirect only the fixed template URL to a local fixture. No network is needed.
+test/bash-history.test.bash	test-spec	# Tests for filtering failed commands from interactive Bash history.
+test/color-theme.test.bash	test-spec	# Tests for functions/color-theme.bash: file copies, Pi settings, and btop.
+test/color-theme.test.bash	test-spec	#
+test/color-theme.test.bash	test-spec	# The base16 palette reads these without defaults; define them for `set -u`.
+test/color-theme.test.bash	test-spec	# 1. remarkable installs every surface and selects the btop theme.
+test/color-theme.test.bash	test-spec	# 2. default switches the btop theme back.
+test/color-theme.test.bash	test-spec	# 3. A missing btop.conf is created with the selected theme.
+test/color-theme.test.bash	test-spec	# 4. Without btop on PATH nothing btop-related is written.
+test/color-theme.test.bash	test-spec	# 5. Unknown themes are rejected without writing state.
+test/gcd.test.bash	test-spec	# Tests for gcd.bash: navigation from primary and linked worktrees.
+test/git-ignore.test.bash	test-spec	# Tests for the shared Git ignore file and its home link.
+test/homelinker.test.bash	test-spec	# Tests for homelinker.bash: shared links, machine overlay, materialization.
+test/homelinker.test.bash	test-spec	#
+test/homelinker.test.bash	test-spec	# 1. Shared files are linked and top-level directories are materialized.
+test/homelinker.test.bash	test-spec	# 2. A machine overlay replaces the shared link for the same path.
+test/homelinker.test.bash	test-spec	# 3. A machine entry inside a shared directory materializes the directory.
+test/homelinker.test.bash	test-spec	# 4. A local regular file is preserved and reported.
+test/homelinker.test.bash	test-spec	# 5. The recorded machine selects the overlay without arguments.
+test/homelinker.test.bash	test-spec	# 6. A missing shared tree fails.
+test/homelinker.test.bash	test-spec	# 7. An explicit missing machine overlay fails.
+test/lib.bash	constraint	# Shared helpers for the plain-bash test suite.
+test/lib.bash	constraint	#
+test/lib.bash	constraint	# Every test runs with a temporary $HOME. The helper refuses to run when $HOME
+test/lib.bash	constraint	# still points at the real home directory, so a test never touches live dotfiles.
+test/machine.test.bash	test-spec	# Tests for machine.bash: identity precedence and profile listing.
+test/machine.test.bash	test-spec	#
+test/machine.test.bash	test-spec	# Runs a snippet with _core.bash and machine.bash sourced from the repo, so
+test/machine.test.bash	test-spec	# script_dir resolves to the repository root.
+test/machine.test.bash	test-spec	# 1. An explicit name wins over the environment.
+test/machine.test.bash	test-spec	# 2. ENV_UBUNTU_MACHINE is used when no name is passed.
+test/machine.test.bash	test-spec	# 3. The local record is used when no name and no environment exist.
+test/machine.test.bash	test-spec	# 4. Nothing selected resolves to an empty name.
+test/machine.test.bash	test-spec	# 5. Profile listing reads a directory of profiles and sorts the names.
+test/machine.test.bash	test-spec	# 6. The repository profile list includes every tracked machine.
+test/machine.test.bash	test-spec	# 7. A machine patch never carries runtime or local keys.
+test/machine.test.bash	test-spec	# 8. require_machine returns an explicit name without prompting.
+test/orca-automations.test.bash	test-spec	# Run the Python cleanup tests without bytecode artifacts or live Orca calls.
+test/pi-settings.test.bash	test-spec	# Tests for pi-settings.bash: machine resolution, render output, and safety.
+test/pi-settings.test.bash	test-spec	#
+test/pi-settings.test.bash	test-spec	# 1. ENV_UBUNTU_MACHINE selects the profile and the render keeps local keys.
+test/pi-settings.test.bash	test-spec	# 2. The recorded machine is used when no override is set.
+test/pi-settings.test.bash	test-spec	# 3. No profile and no record fails with a profile list.
+test/pi-settings.test.bash	test-spec	# 4. An unknown profile name fails with a profile list.
+test/pi-settings.test.bash	test-spec	# 5. --machine beats ENV_UBUNTU_MACHINE.
+test/pi-settings.test.bash	test-spec	# 6. --dry-run changes nothing.
+test/pi-settings.test.bash	test-spec	# 7. A second run does not rewrite the target.
+test/render.test.bash	test-spec	# Tests for render.bash: merge semantics, atomic write, and migration safety.
+test/render.test.bash	test-spec	#
+test/render.test.bash	test-spec	# 1. A new target gets the deep merge of base and patch.
+test/render.test.bash	test-spec	# 2. An existing target keeps keys that neither base nor patch manages.
+test/render.test.bash	test-spec	# 3. A managed key wins over the existing target value.
+test/render.test.bash	test-spec	# 4. Arrays replace, they do not merge.
+test/render.test.bash	test-spec	# 5. A second run changes nothing.
+test/render.test.bash	test-spec	# 6. A symlink into the repository is replaced by a regular file.
+test/render.test.bash	test-spec	# 7. A symlink that points outside the repository is preserved.
+test/render.test.bash	test-spec	# 8. A missing base fails without writing the target.
+test/render.test.bash	test-spec	# 9. Invalid patch JSON fails.
+test/render.test.bash	test-spec	# 10. A new target gets mode 0600.
+test/render.test.bash	test-spec	# 11. An existing target keeps its mode.
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# ponytail: regex heuristics, not a parser. No noun-cluster rule — needs POS
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# tagging to avoid constant false positives; add spaCy-backed rule if ever needed.
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# No ellipsis rule by owner's choice: technical writing sometimes earns one.
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# Irregular past participles used by the present-perfect heuristic.
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# Preserve the original passive heuristic; perfects also include intransitive verbs.
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# modal + perfect infinitive ("may have failed") is a protected hedge, not present perfect
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# One word, one meaning: groups of verbs commonly rotated for the same action.
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# Only pairs where the members are genuinely interchangeable — error/fault/failure
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# are distinct concepts and stay out.
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# descriptions cap; instructions cap is 20 but undetectable without context
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# Headings, thematic breaks, front-matter delimiters, and HTML lines stand alone.
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# Any list marker at any depth starts a new prose block.
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# A token that ends in terminal punctuation, optionally followed by closing
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# quotes, brackets, or Markdown emphasis markers ("**Lead.**").
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# Abbreviations whose period never ends a sentence.
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# Dotted initialisms such as "e.g." and "U.S." end a sentence only when the
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# next word starts with a capital letter.
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# Fence delimiters are state markers, not meaningful item lines.
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# Preserve code spans as neutral operands while ignoring their contents.
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# first occurrence of each synonym-group member: (group_idx, base) -> (line, col, match)
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# consecutive prose lines form one block, so wrapped sentences count once
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# judge block boundaries on the text inside any blockquote prefix
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# the blockquote prefix is markup, not words in the sentence
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# each table cell is its own block
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# synonym rotation: flag each member after the first, at its first occurrence
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# document order
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# hedges must never be flagged, including modal + perfect infinitive
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# irregular participles: "has run" is a compound tense as much as "has failed"
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# Modal perfects remain protected across negation and variable whitespace.
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# code blocks skipped
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# all supported list markers, case variants, and trailing whitespace
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# valid continuation lines and standalone four-space code are ignored
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# one- and three-space markers and ordered continuation width
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# ordinary prose, inline code, and fenced code are ignored
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# Markdown table syntax is layout, not prose. Each cell stays lintable.
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# synonym rotation: second member flagged, first named as the keeper
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# single consistent term: no flag
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# per-file labels
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# inline code is masked, not deleted, so columns match the source
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# a sentence ends after closing quotes and brackets
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# abbreviations do not end a sentence
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# a sentence wrapped across lines is counted once, at its start
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# blank lines, headings, rules, list items, and quotes end a prose block
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# a bold or italic lead sentence ends at its closing emphasis marker
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# a dotted abbreviation ends a sentence before a capitalized word
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# nested list items, quoted list items, and HTML lines end a prose block
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# a blockquote prefix is not a word in a wrapped quoted sentence
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# a long block stays linear: one short sentence per line, no blank lines
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# flags may appear between file paths
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# command-line parsing rejects typos and bad values
+.pi/skills/ste100/scripts/ste-lint.py	constraint/design	# intermixed parsing keeps flags valid between file paths
+dev/theme-preview.py	rationale	# These two are rendered copies, because an app rewrites them in place.
+scripts/orca-automations/merges-cleanup.py	constraint	# Only panes Orca recorded for this automation's finished runs.
+scripts/orca-automations/merges-cleanup.py	constraint	# Never touch panes tied to unfinished or explicitly protected runs.
+scripts/orca-automations/merges-cleanup.py	constraint	# The run title can appear only in the visual layout's tab metadata.
+scripts/orca-automations/merges-cleanup.py	constraint	# Reused panes lose the run title and must stay open.
+scripts/orca-automations/merges-cleanup.py	constraint	# Keep going. Cleanup must not block the automation.
+_core.bash	bulk-pending	# Darwin/Linux
+_core.bash	bulk-pending	# The traps here are used if nothing overrides them
+_core.bash	bulk-pending	# shopt -s inherit_errexit # bash 4.4+
+bootstrap.bash	bulk-pending	# this is supposed to confirm a version of readlink is in the path
+bootstrap.bash	bulk-pending	# Ask for a profile when nothing is selected yet, then export the name so the
+bootstrap.bash	bulk-pending	# render and the overlay use the same machine.
+bootstrap.bash	bulk-pending	# Render first so the machine record exists before the overlay is linked.
+bootstrap.bash	bulk-pending	# Kitty does not create the parent directory of its remote control socket. Pi
+bootstrap.bash	bulk-pending	# Watch needs a private directory, so create it before Kitty starts.
+bootstrap.bash	bulk-pending	# log stdout/stderr to a file and stdout
+functions/aws-assume.bash	bulk-pending	# if a profile was set, remove all the other creds
+functions/aws-assume.bash	bulk-pending	#if [[ -n "${AWS_PROFILE}" && -z "${AWS_SESSION_EXPIRATION}" ]]; then
+functions/aws-assume.bash	bulk-pending	#  unset \
+functions/aws-assume.bash	bulk-pending	#    AWS_ACCESS_KEY_ID \
+functions/aws-assume.bash	bulk-pending	#    AWS_SECRET_ACCESS_KEY \
+functions/aws-assume.bash	bulk-pending	#    AWS_SESSION_TOKEN \
+functions/aws-assume.bash	bulk-pending	#    AWS_CREDENTIALS_EXPIRATION
+functions/aws-assume.bash	bulk-pending	#fi
+functions/awslogin.bash	bulk-pending	# obtain AWS env vars related to an access key
+functions/awslogin.bash	bulk-pending	# get AWS MFA device
+functions/awslogin.bash	bulk-pending	# fetch 2FA token via the AWS_BW_TOTP related BW login
+functions/awslogin.bash	bulk-pending	# auth with AWS MFA device to obtain fully authed temp creds
+functions/awslogin.bash	bulk-pending	#if [[ -z "${2:-}" ]]; then
+functions/awslogin.bash	bulk-pending	#>&2 echo
+functions/awslogin.bash	bulk-pending	#IFS=$'\n\t' read -sp 'Enter MFA token from your MFA device: ' AWS_MFA_TOKEN
+functions/awslogin.bash	bulk-pending	#fi
+functions/awslogin.bash	bulk-pending	#43200-12h
+functions/awslogin.bash	bulk-pending	#21600-6h
+functions/awslogin.bash	bulk-pending	#3600=1h
+functions/awslogin.bash	bulk-pending	#900=15m
+functions/bw-env.bash	bulk-pending	# TODO: This is currently duplciated from profile.bash
+functions/bw-env.bash	bulk-pending	# obtain folderid from bitwarden based on MY_PROFILE
+functions/color-theme.bash	bulk-pending	# Switch the terminal and Vim color theme, persisting the selection for new sessions.
+functions/color-theme.bash	bulk-pending	# btop rewrites its config, so edit the live file instead of linking it.
+functions/gcd.bash	bulk-pending	# if not in a git repo, print an error and exit
+functions/gcd.bash	bulk-pending	# Handle absolute and relative paths
+functions/gcd.bash	bulk-pending	# if not in a git repo, exit
+functions/gcd.bash	bulk-pending	#if [[ -z "$current_input" ]]; then
+functions/gcd.bash	bulk-pending	#  log_debug "ciz"
+functions/gcd.bash	bulk-pending	#  current_input="${find_root/${repo_root}}"
+functions/gcd.bash	bulk-pending	#  current_input="${current_input#/}/"
+functions/gcd.bash	bulk-pending	#fi
+functions/ghclone.bash	bulk-pending	# Clone a GitHub repository and change the current shell's directory to it.
+functions/gs.bash	bulk-pending	# Exit if git isn't available
+functions/gs.bash	bulk-pending	# Get the top level git directory absolute path or exit if not a git repo
+functions/gs.bash	bulk-pending	# OSX BSD fix
+functions/gs.bash	bulk-pending	#IFS=/ read -r -a dirs <<< "$(git rev-parse --show-prefix)"
+functions/gs.bash	bulk-pending	# Check OS type for find command compatibility
+functions/gs.bash	bulk-pending	# Normalize path
+functions/gs.bash	bulk-pending	# Convert absolute paths to repo-relative for display
+functions/gs.bash	bulk-pending	# Store path for ordering
+functions/gs.bash	bulk-pending	# Find executable symlinks and .mod files (perm syntax: BSD +111=any exec bit, GNU -111=all exec bits)
+functions/gs.bash	bulk-pending	# Load descriptions from descriptions.toml if present
+functions/gs.bash	bulk-pending	# Filter out already-seen commands (mimics PATH resolution where first match wins)
+functions/gs.bash	bulk-pending	# Backfill missing descriptions from parent directories
+functions/gs.bash	bulk-pending	# Remove trailing newline
+functions/gs.bash	bulk-pending	# Display results or error
+functions/gs.bash	bulk-pending	# Determine padding length for aligned output
+functions/gs.bash	bulk-pending	# Skip directories with no commands to display
+functions/gs_completion.bash	bulk-pending	# Get available commands by calling gs() and parsing output
+functions/gs_completion.bash	bulk-pending	# COMPREPLY is a predefined bash variable that the completion system expects to find in ALL CAPS.
+functions/gs_completion.bash	bulk-pending	# COMP_WORDS - array of all words on command line
+functions/gs_completion.bash	bulk-pending	# Register the completion
+functions/nvmrc.bash	bulk-pending	# switch to the nodejs version automatically, if an .nvmrc file is found in the current dir.
+functions/profile.bash	bulk-pending	# multiple choice if no profile was provided
+functions/profile.bash	bulk-pending	# if an invalid profile was selected exit
+functions/profile.bash	bulk-pending	# validate the entered profile against the list
+functions/profile.bash	bulk-pending	# if no profile was found in the config, exit
+functions/profile.bash	bulk-pending	#bw login --check &> /dev/null || BW_SESSION="bw login --apikey --raw"
+homelander.bash	bulk-pending	# Ensure a first-run target exists before trying to remove managed sections.
+homelander.bash	bulk-pending	# remove all the previously added entries
+homelander.bash	bulk-pending	# add things back
+homelander.bash	bulk-pending	# skip if there are no files
+homelander.bash	bulk-pending	# remove the last .bash from the file name
+homelander.bash	bulk-pending	# remove section ( eg. #[+-]:somefile: )
+homelander.bash	bulk-pending	# add the section back
+homelander.bash	bulk-pending	# remove blank lines and comments
+homelander/.bashrc/1-path-env-ubuntu-bin.bash	bulk-pending	# display the default GOPATH
+homelander/.bashrc/1-path-env-ubuntu-bin.bash	bulk-pending	# go env GOPATH
+homelander/.bashrc/bash-history.bash	bulk-pending	# History date format
+homelander/.bashrc/bash-history.bash	bulk-pending	# Ignore leading-space commands and consecutive duplicates. Deduplicate on logout.
+homelander/.bashrc/bash-history.bash	bulk-pending	# Number of commands to save
+homelander/.bashrc/bash-history.bash	bulk-pending	# History maxiumum file size
+homelander/.bashrc/bash-history.bash	bulk-pending	# Ignore exit commands from history
+homelander/.bashrc/bash-history.bash	bulk-pending	# Multiline commands become one line
+homelander/.bashrc/bash-history.bash	bulk-pending	# Bash 3 does not update HISTCMD inside PROMPT_COMMAND.
+homelander/.bashrc/jq-colors.bash	bulk-pending	#color for null
+homelander/.bashrc/jq-colors.bash	bulk-pending	#color for false
+homelander/.bashrc/jq-colors.bash	bulk-pending	#color for true
+homelander/.bashrc/jq-colors.bash	bulk-pending	#color for numbers
+homelander/.bashrc/jq-colors.bash	bulk-pending	#color for strings
+homelander/.bashrc/jq-colors.bash	bulk-pending	#color for arrays
+homelander/.bashrc/jq-colors.bash	bulk-pending	#color for objects
+homelander/.bashrc/jq-colors.bash	bulk-pending	#The default color scheme is the same as setting "JQ_COLORS=1;30:0;39:0;39:0;39:0;32:1;39:1;39".
+homelander/.bashrc/jq-colors.bash	bulk-pending	#This is not a manual for VT100/ANSI escapes. However, each of these color specifications should consist of two numbers separated by a semi-colon, where the first number is one of these:
+homelander/.bashrc/jq-colors.bash	bulk-pending	#1 (bright)
+homelander/.bashrc/jq-colors.bash	bulk-pending	#2 (dim)
+homelander/.bashrc/jq-colors.bash	bulk-pending	#4 (underscore)
+homelander/.bashrc/jq-colors.bash	bulk-pending	#5 (blink)
+homelander/.bashrc/jq-colors.bash	bulk-pending	#7 (reverse)
+homelander/.bashrc/jq-colors.bash	bulk-pending	#8 (hidden)
+homelander/.bashrc/jq-colors.bash	bulk-pending	#and the second is one of these:
+homelander/.bashrc/jq-colors.bash	bulk-pending	#30 (black)
+homelander/.bashrc/jq-colors.bash	bulk-pending	#31 (red)
+homelander/.bashrc/jq-colors.bash	bulk-pending	#32 (green)
+homelander/.bashrc/jq-colors.bash	bulk-pending	#33 (yellow)
+homelander/.bashrc/jq-colors.bash	bulk-pending	#34 (blue)
+homelander/.bashrc/jq-colors.bash	bulk-pending	#35 (magenta)
+homelander/.bashrc/jq-colors.bash	bulk-pending	#36 (cyan)
+homelander/.bashrc/jq-colors.bash	bulk-pending	#37 (white)
+homelander/.bashrc/ls-colors.bash	bulk-pending	# Coreutils paints sticky and world-writable directories with a green background
+homelander/.bashrc/ls-colors.bash	bulk-pending	# (palette color 2) behind dark text. That block is heavy on the light theme, so
+homelander/.bashrc/ls-colors.bash	bulk-pending	# draw the name in theme green instead of filling the cell behind it.
+homelinker.bash	bulk-pending	# Creates symlinks under the target directory for content in
+homelinker.bash	bulk-pending	# homelander/_home/. A machine overlay at
+homelinker.bash	bulk-pending	# homelander/_machines/<machine>/_home/ is linked after the shared tree, so a
+homelinker.bash	bulk-pending	# machine entry wins for the whole path it covers.
+homelinker.bash	bulk-pending	# Top-level directories are materialized so managed entries can coexist with
+homelinker.bash	bulk-pending	# local state. A deeper directory is materialized when it is listed in
+homelinker.bash	bulk-pending	# materialized_directories or when the machine overlay adds an entry below it.
+homelinker.bash	bulk-pending	# The empty entry keeps the array safe under `set -u` on older bash.
+homelinker.bash	bulk-pending	# Ordinary directories are structural; find also checks their contents.
+homelinker.bash	bulk-pending	# Anything other than a directory or symlink is local state.
+homelinker.bash	bulk-pending	# -e resolves the complete link and fails for a broken link.
+homelinker.bash	bulk-pending	# LEGACY MIGRATION: collapse an old tree of managed links to one link.
+homelinker.bash	bulk-pending	# Remove this branch together with is_managed_container after all hosts
+homelinker.bash	bulk-pending	# have migrated; the `else` branch is the permanent safety behavior.
+homelinker.bash	bulk-pending	# True when a parent of the path is a symlink. Writing through such a link
+homelinker.bash	bulk-pending	# would place a file inside the linked directory, possibly inside the repo.
+homelinker.bash	bulk-pending	# Machine overlay entries replace repository symlinks. Any other existing
+homelinker.bash	bulk-pending	# target is local state and stays untouched.
+installers/_core.bash	bulk-pending	# Darwin/Linux
+installers/_core.bash	bulk-pending	# directory that keeps track of successful installs
+installers/_core.bash	bulk-pending	# if app was successfully installed it is skipped on re-runs
+installers/_core.bash	bulk-pending	# if we are re-running, delete the previous install working dir
+installers/_core.bash	bulk-pending	# log stdout/stderr to a file and stdout
+installers/_logging.bash	bulk-pending	# Manual override
+installers/_logging.bash	bulk-pending	# Common truecolor indicators
+installers/_logging.bash	bulk-pending	# TERM matches common color-capable terminals
+installers/_logging.bash	bulk-pending	# Fallback: attempt basic ANSI color escape and check if terminal interprets it
+installers/act.manual.bash	bulk-pending	### MODIFY: START
+installers/act.manual.bash	bulk-pending	### MODIFY: END
+installers/act.manual.bash	bulk-pending	# cleanup pre-gh cli installs
+installers/ast-grep.manual.bash	bulk-pending	### MODIFY: START
+installers/ast-grep.manual.bash	bulk-pending	### MODIFY: END
+installers/bw.manual.bash	bulk-pending	# Setting up snap (snap.d) inside a docker container is to hard,
+installers/bw.manual.bash	bulk-pending	# so this script includes the nodejs install as well, which
+installers/bw.manual.bash	bulk-pending	# is recommended anyways on bitwarden/cli
+installers/bw.manual.bash	bulk-pending	#share/applications/bitwarden.desktop
+installers/caddy.manual.bash	bulk-pending	### MODIFY: START
+installers/caddy.manual.bash	bulk-pending	### MODIFY: END
+installers/caddy.manual.bash	bulk-pending	#gh release download "${version}" -R "${repo}" -p "${zip_file}"
+installers/caddy.manual.bash	bulk-pending	#tar xzf "${zip_file}"
+installers/caddy.manual.bash	bulk-pending	#tar xf "${zip_file}"
+installers/caddy.manual.bash	bulk-pending	#unzip "${zip_file}"
+installers/caddy.manual.bash	bulk-pending	#mv "${executable}_${kernel_name,,}_${architecture}" "${executable}"
+installers/cf-terraforming.manual.bash	bulk-pending	### MODIFY: START
+installers/cf-terraforming.manual.bash	bulk-pending	### MODIFY: END
+installers/cf-terraforming.manual.bash	bulk-pending	# Darwin/Linux
+installers/cf-terraforming.manual.bash	bulk-pending	#executable="${install_name}"
+installers/cf-terraforming.manual.bash	bulk-pending	#tar xf "${zip_file}"
+installers/cf-terraforming.manual.bash	bulk-pending	#unzip "${zip_file}"
+installers/conftest.manual.bash	bulk-pending	### MODIFY: START
+installers/conftest.manual.bash	bulk-pending	### MODIFY: END
+installers/conftest.manual.bash	bulk-pending	#executable="${install_name}"
+installers/conftest.manual.bash	bulk-pending	#tar xf "${zip_file}"
+installers/conftest.manual.bash	bulk-pending	#unzip "${zip_file}"
+installers/cursor-theme.auto.bash	bulk-pending	# Install the Bibata-Modern-Ice cursor theme and select it in GNOME.
+installers/cursor-theme.auto.bash	bulk-pending	# The Pop default is solid black, which is invisible over light terminal themes.
+installers/docker.manual.bash	bulk-pending	# Uninstall conflicting packages
+installers/docker.manual.bash	bulk-pending	# Add Docker's official GPG key:
+installers/docker.manual.bash	bulk-pending	# Add the repository to Apt sources:
+installers/docker.manual.bash	bulk-pending	# Install the latest version
+installers/drill.manual.bash	bulk-pending	#cd apache-drill-1.21.2
+installers/drill.manual.bash	bulk-pending	#find ./bin/ -executable -type f ! -name '*.*' | xargs -I{} cp {} "$HOME/.local/bin"
+installers/drill.manual.bash	bulk-pending	# TODO: The installer is not complete.  Need to copy the whole dir to .local, and then symlink
+installers/drill.manual.bash	bulk-pending	# some files, but wasn't 100% sure.
+installers/gdsservice.manual.bash	bulk-pending	### MODIFY: START
+installers/gdsservice.manual.bash	bulk-pending	### MODIFY: END
+installers/gdsservice.manual.bash	bulk-pending	#executable="${install_name}"
+installers/gdsservice.manual.bash	bulk-pending	#tar xf "${zip_file}"
+installers/gdsservice.manual.bash	bulk-pending	#unzip "${zip_file}"
+installers/gh.auto.bash	bulk-pending	# Re-fetch keyring if missing/empty or contains any expired keys
+installers/git-delta.manual.bash	bulk-pending	### MODIFY: START
+installers/git-delta.manual.bash	bulk-pending	### MODIFY: END
+installers/git-delta.manual.bash	bulk-pending	#executable="${install_name}"
+installers/git-delta.manual.bash	bulk-pending	#tar xzf "${zip_file}"
+installers/git-delta.manual.bash	bulk-pending	#tar xf "${zip_file}"
+installers/git-delta.manual.bash	bulk-pending	#unzip "${zip_file}"
+installers/git-delta.manual.bash	bulk-pending	#mv "${executable}" "${target_dir}/${versioned_exe}"
+installers/golang.manual.bash	bulk-pending	# go vet -vettool=$(which shadow)
+installers/granted-cli.manual.bash	bulk-pending	### MODIFY: START
+installers/granted-cli.manual.bash	bulk-pending	### MODIFY: END
+installers/iamlive.manual.bash	bulk-pending	### MODIFY: START
+installers/iamlive.manual.bash	bulk-pending	### MODIFY: END
+installers/iamlive.manual.bash	bulk-pending	# Darwin/Linux
+installers/iamlive.manual.bash	bulk-pending	#executable="${install_name}"
+installers/iamlive.manual.bash	bulk-pending	#tar xf "${zip_file}"
+installers/iamlive.manual.bash	bulk-pending	#unzip "${zip_file}"
+installers/kitty.manual.bash	bulk-pending	#cp "${HOME}/.local/kitty.app/share/applications/kitty.desktop" "${HOME}/.local/share/applications"
+installers/kitty.manual.bash	bulk-pending	#sed -i -e 's|Icon=kitty|Icon=/home/'"${USER}"'/.local/share/icons/hicolor/256x256/apps/kitty.png|g' \
+installers/kitty.manual.bash	bulk-pending	#  "${HOME}/.local/share/applications/kitty.desktop"
+installers/mitmproxy.manual.bash	bulk-pending	# use the passed in version first
+installers/mitmproxy.manual.bash	bulk-pending	# if no version was passed in, look at github
+installers/nvm.manual.bash	bulk-pending	### MODIFY: START
+installers/nvm.manual.bash	bulk-pending	### MODIFY: END
+installers/off/terraform-cli.manual.bash	bulk-pending	# TODO: Create a .env-ubuntu/version-config.json or something similar to manage
+installers/off/terraform-cli.manual.bash	bulk-pending	#       installation preferences
+installers/off/terraform-cli.manual.bash	bulk-pending	# cleanup old installations
+installers/opentofu.manual.bash	bulk-pending	### MODIFY: START
+installers/opentofu.manual.bash	bulk-pending	### MODIFY: END
+installers/opentofu.manual.bash	bulk-pending	#executable="${install_name}"
+installers/opentofu.manual.bash	bulk-pending	#tar xf "${zip_file}"
+installers/opentofu.manual.bash	bulk-pending	#unzip "${zip_file}"
+installers/patch/gh-key.bash	bulk-pending	# Check for wget, if not installed, install it
+installers/patch/gh-key.bash	bulk-pending	# Download and set up the keyring
+installers/patch/gh-key.bash	bulk-pending	# Idempotently add the GitHub CLI repository as an apt source
+installers/patch/gh-key.bash	bulk-pending	# Update the package lists, which should now pass
+installers/plutus.manual.bash	bulk-pending	# Install it on a well known system path that will work on most systems
+installers/starship.auto.bash	bulk-pending	# info "cd '${HOME}/env-ubuntu' && ./dotloader.bash bashrc"
+installers/typora.manual.bash	bulk-pending	# Check if running on supported system
+installers/typora.manual.bash	bulk-pending	# Function to check if Typora repository is already configured
+installers/typora.manual.bash	bulk-pending	# Function to check if GPG key is installed
+installers/typora.manual.bash	bulk-pending	# Install GPG key if not present
+installers/typora.manual.bash	bulk-pending	# Add repository if not configured
+installers/typora.manual.bash	bulk-pending	# Install or update Typora
+installers/upgrade.bash	bulk-pending	# Find all .done files older than 1 week (bash 3.2+ compatible)
+installers/upgrade.bash	bulk-pending	# Build list of installers to run
+installers/upgrade.bash	bulk-pending	# Extract the base name without .done extension
+installers/upgrade.bash	bulk-pending	# Look for exact match installer scripts (auto or manual)
+installers/upgrade.bash	bulk-pending	# Add missing installers to failed list
+installers/vim.manual.bash	bulk-pending	#sudo apt-get --yes update
+installers/vim.manual.bash	bulk-pending	#sudo apt-get --yes install \
+installers/vim.manual.bash	bulk-pending	#  libncurses5-dev \
+installers/vim.manual.bash	bulk-pending	#  libgtk2.0-dev \
+installers/vim.manual.bash	bulk-pending	#  libatk1.0-dev \
+installers/vim.manual.bash	bulk-pending	#  libcairo2-dev \
+installers/vim.manual.bash	bulk-pending	#  libx11-dev \
+installers/vim.manual.bash	bulk-pending	#  libxpm-dev \
+installers/vim.manual.bash	bulk-pending	#  libxt-dev \
+installers/vim.manual.bash	bulk-pending	#  python-dev \
+installers/vim.manual.bash	bulk-pending	#  python3-dev \
+installers/vim.manual.bash	bulk-pending	#  ruby-dev \
+installers/vim.manual.bash	bulk-pending	#  lua5.1 \
+installers/vim.manual.bash	bulk-pending	#  lua5.1-dev \
+installers/vim.manual.bash	bulk-pending	#  libperl-dev
+installers/yq.manual.bash	bulk-pending	### MODIFY: START
+installers/yq.manual.bash	bulk-pending	### MODIFY: END
+installers/yq.manual.bash	bulk-pending	#executable="${install_name}"
+installers/yq.manual.bash	bulk-pending	#tar xf "${zip_file}"
+installers/yq.manual.bash	bulk-pending	#unzip "${zip_file}"
+installers/yq.manual.bash	bulk-pending	# TODO: there is a man page install, but haven't done that yet
+mac-bootstrap.bash	bulk-pending	# installing homebrew seems to deal with the xcode requirements
+mac-bootstrap.bash	bulk-pending	# remap caps lock to esc
+mac-bootstrap.bash	bulk-pending	# the below option might be the linux version
+mac-bootstrap.bash	bulk-pending	#setxkbmap -option caps:escape
+mac-bootstrap.bash	bulk-pending	# hidutil property --set '{"UserKeyMapping":[{"HIDKeyboardModifierMappingSrc":0x700000039,"HIDKeyboardModifierMappingDst":0x700000029}]}'
+mac-bootstrap.bash	bulk-pending	#sudo systemsetup -listtimezones
+mac-bootstrap.bash	bulk-pending	#sudo systemsetup -settimezone Asia/Tokyo
+mac-bootstrap.bash	bulk-pending	# update /etc/shells with /opt/homebrew/bin/bash
+machine.bash	bulk-pending	# Asks for a profile when none is selected. Prints the chosen name on stdout
+machine.bash	bulk-pending	# and keeps the menu on stderr, so callers can capture the name.
+machine.bash	bulk-pending	# Returns the selected profile. Prompts when nothing is selected yet.
+render.bash	bulk-pending	# Migrate a symlink that points into this repository. Any other symlink is
+render.bash	bulk-pending	# local state and stays untouched.
+scripts/aws-decode-message.bash	bulk-pending	# Call the function with all arguments
+scripts/aws-delete-secret-permanently.bash	bulk-pending	# Call the function with all arguments
+scripts/aws-ec2-connect.bash	bulk-pending	# Abort the whole script on Ctrl+C during selection / AWS calls. Cleared
+scripts/aws-ec2-connect.bash	bulk-pending	# before the final interactive SSM session so Ctrl+C keeps working inside it.
+scripts/aws-ec2-connect.bash	bulk-pending	# Persist the current connection to history (most-recent first, deduped, max 5)
+scripts/aws-ec2-connect.bash	bulk-pending	# Persist region usage counts per account so the most-used region becomes the
+scripts/aws-ec2-connect.bash	bulk-pending	# default for that account on subsequent runs.
+scripts/aws-ec2-connect.bash	bulk-pending	# Return the most-used region for an account (empty if none recorded).
+scripts/aws-ec2-connect.bash	bulk-pending	# Persist account usage counts per org so the most-used account becomes the
+scripts/aws-ec2-connect.bash	bulk-pending	# default for that org on subsequent runs.
+scripts/aws-ec2-connect.bash	bulk-pending	# Return the most-used account for an org (empty if none recorded).
+scripts/aws-ec2-connect.bash	bulk-pending	# Build the history rows for the top-level menu (fields: type, index, display)
+scripts/aws-ec2-connect.bash	bulk-pending	# Build the org rows for the top-level menu (fields: type, org, display)
+scripts/aws-ec2-connect.bash	bulk-pending	# Reconnect using a stored connection; skip all other selection steps.
+scripts/aws-ec2-connect.bash	bulk-pending	# Bump this connection to the top of the history.
+scripts/aws-ec2-connect.bash	bulk-pending	# Record this connection before starting the session.
+scripts/aws-ec2-connect.bash	bulk-pending	# Hand control of Ctrl+C to the interactive SSM session from here on.
+scripts/aws-fingerprint.bash	bulk-pending	# Call the function with all arguments
+scripts/changelog.bash	bulk-pending	# Call the function with all arguments
+scripts/csv-to-markdown.bash	bulk-pending	# Function to convert CSV to Markdown Table
+scripts/csv-to-markdown.bash	bulk-pending	# Read the header and create the Markdown table header
+scripts/csv-to-markdown.bash	bulk-pending	# Output the table header and separator
+scripts/csv-to-markdown.bash	bulk-pending	# Output the table rows
+scripts/csv-to-markdown.bash	bulk-pending	# Call the function with all arguments
+scripts/epoch.bash	bulk-pending	# GNU date vs OSX date
+scripts/epoch.bash	bulk-pending	# Call the function with all arguments
+scripts/get-profile-files.bash	bulk-pending	# vi: noet :
+scripts/get-profile-files.bash	bulk-pending	# check if the profile is unlocked
+scripts/get-profile-files.bash	bulk-pending	# obtain folderid from bitwarden based on MY_PROFILE
+scripts/get-profile-files.bash	bulk-pending	# one base64 value per attachment for easier looping
+scripts/get-profile-files.bash	bulk-pending	# remove any duplicate slashes
+scripts/get-profile-ssh-keys.bash	bulk-pending	# vi: noet :
+scripts/get-profile-ssh-keys.bash	bulk-pending	# check if the profile is unlocked
+scripts/get-profile-ssh-keys.bash	bulk-pending	# obtain folderid from bitwarden based on MY_PROFILE
+scripts/get-profile-ssh-keys.bash	bulk-pending	# one base64 value per attachment for easier looping
+scripts/gh-user-activity.bash	bulk-pending	# ---- defaults -------------------------------------------------------------
+scripts/gh-user-activity.bash	bulk-pending	# ---- helpers --------------------------------------------------------------
+scripts/gh-user-activity.bash	bulk-pending	# Epoch seconds -> UTC ISO-8601, portable across GNU and BSD/macOS date.
+scripts/gh-user-activity.bash	bulk-pending	# GNU
+scripts/gh-user-activity.bash	bulk-pending	# BSD / macOS
+scripts/gh-user-activity.bash	bulk-pending	# UTC ISO-8601 date (YYYY-MM-DD) N days ago, portable across GNU and BSD/macOS.
+scripts/gh-user-activity.bash	bulk-pending	# ---- arg parsing ----------------------------------------------------------
+scripts/gh-user-activity.bash	bulk-pending	# ---- preflight checks -----------------------------------------------------
+scripts/gh-user-activity.bash	bulk-pending	# per-activity colors
+scripts/gh-user-activity.bash	bulk-pending	# bold green  - they created it
+scripts/gh-user-activity.bash	bulk-pending	# yellow      - it's on them
+scripts/gh-user-activity.bash	bulk-pending	# blue        - pinged
+scripts/gh-user-activity.bash	bulk-pending	# cyan        - chimed in
+scripts/gh-user-activity.bash	bulk-pending	# magenta     - actually reviewed
+scripts/gh-user-activity.bash	bulk-pending	# dim yellow  - asked, not yet done
+scripts/gh-user-activity.bash	bulk-pending	# ---- rate limit BEFORE ----------------------------------------------------
+scripts/gh-user-activity.bash	bulk-pending	# `gh search` uses the REST *search* endpoint, which has its own budget
+scripts/gh-user-activity.bash	bulk-pending	# (typically 30 requests/min) separate from core and GraphQL.
+scripts/gh-user-activity.bash	bulk-pending	# ---- fetch ----------------------------------------------------------------
+scripts/gh-user-activity.bash	bulk-pending	# Merge by URL, unioning roles so each item appears once with all its roles.
+scripts/gh-user-activity.bash	bulk-pending	# ---- emit -----------------------------------------------------------------
+scripts/git-branch-age.bash	bulk-pending	# Call the function with all arguments
+scripts/git-branch-clean.bash	bulk-pending	# Call the function with all arguments
+scripts/git-check-access.bash	bulk-pending	# Call the function with all arguments
+scripts/git-sub-issues.bash	bulk-pending	# Validate repo format (owner/repo)
+scripts/git-sub-issues.bash	bulk-pending	# Validate issue is a number
+scripts/git-sub-issues.bash	bulk-pending	# Check for gh command
+scripts/git-sub-issues.bash	bulk-pending	# Then get sub-issue titles
+scripts/git-track.bash	bulk-pending	# Call the function with all arguments
+scripts/iamlive-nointernet.bash	bulk-pending	#sudo -g no-internet "$(which iamlive)" --set-ini --profile "${AWS_PROFILE}" --mode proxy --output-file ./iam.json
+scripts/iamlive-nointernet.bash	bulk-pending	# Call the function with all arguments
+scripts/ipv6.bash	bulk-pending	# Call the function with all arguments
+scripts/make-token.bash	bulk-pending	# Call the function with all arguments
+scripts/myip.bash	bulk-pending	#dig -4 +short myip.opendns.com @resolver1.opendns.com
+scripts/myip.bash	bulk-pending	#dig -6 +short myip.opendns.com @resolver1.opendns.com
+scripts/myip.bash	bulk-pending	# Call myipv4 as the primary function
+scripts/onoff.bash	bulk-pending	# If the file ends with .off, remove the .off
+scripts/onoff.bash	bulk-pending	# If the file does not end with .off, add .off
+scripts/onoff.bash	bulk-pending	# Call the function with all arguments
+scripts/perform-home-backup.bash	bulk-pending	# Validate input
+scripts/perform-home-backup.bash	bulk-pending	# Perform rsync backup with SSH and extensive exclusions
+scripts/perform-home-backup.bash	bulk-pending	# Call the function with all arguments
+scripts/pr-thing.bash	bulk-pending	# ---- defaults -------------------------------------------------------------
+scripts/pr-thing.bash	bulk-pending	# ---- helpers --------------------------------------------------------------
+scripts/pr-thing.bash	bulk-pending	# UTC ISO-8601 timestamp N days ago, portable across GNU and BSD/macOS date.
+scripts/pr-thing.bash	bulk-pending	# GNU
+scripts/pr-thing.bash	bulk-pending	# BSD / macOS
+scripts/pr-thing.bash	bulk-pending	# ---- arg parsing ----------------------------------------------------------
+scripts/pr-thing.bash	bulk-pending	# ---- preflight checks -----------------------------------------------------
+scripts/pr-thing.bash	bulk-pending	# GraphQL wants a Boolean or null (null = no archived filter)
+scripts/pr-thing.bash	bulk-pending	# ---- the page query -------------------------------------------------------
+scripts/pr-thing.bash	bulk-pending	# __LABELS__ is substituted below depending on --labels.
+scripts/pr-thing.bash	bulk-pending	# ---- rate limit + repo count BEFORE --------------------------------------
+scripts/pr-thing.bash	bulk-pending	# ---- manual pagination loop ----------------------------------------------
+scripts/pr-thing.bash	bulk-pending	# repos actually fetched
+scripts/pr-thing.bash	bulk-pending	# repos within the window (contributed PRs)
+scripts/pr-thing.bash	bulk-pending	# crossed = this page contains a repo older than the window boundary
+scripts/pr-thing.bash	bulk-pending	# ---- warn about truncated repos ------------------------------------------
+scripts/pr-thing.bash	bulk-pending	# ---- assemble final JSON array -------------------------------------------
+scripts/pr-thing.bash	bulk-pending	# ---- rate limit AFTER + timing -------------------------------------------
+scripts/random-string.bash	bulk-pending	# Call the function with all arguments
+scripts/relpath.bash	bulk-pending	# Call the function with all arguments
+scripts/shot.bash	bulk-pending	# Screenshot inbox for flameshot.
+scripts/shot.bash	bulk-pending	#
+scripts/shot.bash	bulk-pending	#   shot.bash [full] [label] [--dir DIR] [--dry-run]
+scripts/shot.bash	bulk-pending	# Captures the whole desktop with flameshot and moves the image into a shared
+scripts/shot.bash	bulk-pending	# inbox that any agent on this machine can read. Prints the absolute path.
+scripts/shot.bash	bulk-pending	# flameshot on GNOME Wayland ignores -p and writes ~/Pictures/Screenshot*.png,
+scripts/shot.bash	bulk-pending	# so the image is located by a marker file, waited on until its size is stable,
+scripts/shot.bash	bulk-pending	# and then moved into the inbox.
+scripts/shot.bash	bulk-pending	# region and window are refused: flameshot runs under Xwayland here and cannot
+scripts/shot.bash	bulk-pending	# grab an interactive selection.
+scripts/shot.bash	bulk-pending	# flameshot writes to the XDG pictures directory, which need not be ~/Pictures.
+scripts/shot.bash	bulk-pending	# Absolute form of a path without creating it, so --dry-run has no side effects.
+scripts/starship-repo-path.bash	bulk-pending	# Normal paths (including standalone repos) retain eight-component shortening.
+scripts/tls-check-expiration.bash	bulk-pending	# Call the function with all arguments
+scripts/usb-backup/01-setup-disk.sh	bulk-pending	# ATA serial of the drive behind the USB bridge. Returns an empty string when
+scripts/usb-backup/01-setup-disk.sh	bulk-pending	# the bridge refuses ATA passthrough or the drive does not answer.
+scripts/usb-backup/01-setup-disk.sh	bulk-pending	# ------------------------------------------------------------------ identify
+scripts/usb-backup/01-setup-disk.sh	bulk-pending	# ------------------------------------------------------------------- unmount
+scripts/usb-backup/01-setup-disk.sh	bulk-pending	# udisks may have registered it; make sure it is gone
+scripts/usb-backup/01-setup-disk.sh	bulk-pending	# ---------------------------------------------------------------- wipe + GPT
+scripts/usb-backup/01-setup-disk.sh	bulk-pending	# --------------------------------------------------------------------- LUKS2
+scripts/usb-backup/01-setup-disk.sh	bulk-pending	# -------------------------------------------------------------- open + mkfs
+scripts/usb-backup/01-setup-disk.sh	bulk-pending	# -------------------------------------------------------------------- mount
+scripts/usb-backup/01-setup-disk.sh	bulk-pending	# ------------------------------------------------------- content on the disk
+scripts/usb-backup/02-run-backup.sh	bulk-pending	# ATA serial of the drive behind the USB bridge. Returns an empty string when
+scripts/usb-backup/02-run-backup.sh	bulk-pending	# the bridge refuses ATA passthrough or the drive does not answer.
+scripts/usb-backup/02-run-backup.sh	bulk-pending	# ============================================================ remote mode
+scripts/usb-backup/02-run-backup.sh	bulk-pending	# Same shape as the base script: user@host:/path, leaves LUKS and mounting alone.
+scripts/usb-backup/02-run-backup.sh	bulk-pending	# ============================================================= local mode
+scripts/usb-backup/02-run-backup.sh	bulk-pending	# ------------------------------------------------- machine-specific directory
+scripts/usb-backup/02-run-backup.sh	bulk-pending	# ----------------------------------------------------------------- manifest
+scripts/usb-backup/unlock.sh	bulk-pending	# ------------------------------------------------------------- auto-detect
+scripts/usb-backup/unlock.sh	bulk-pending	# ------------------------------------------------------------------- unlock
+scripts/usb-backup/unlock.sh	bulk-pending	# -------------------------------------------------------------------- mount
+test/run.bash	bulk-pending	# Runs every test/*.test.bash file with a plain bash runner.
+test/run.bash	bulk-pending	#
+dev/remarkable-color-map.py	bulk-pending	# name, hex, palette slot
+dev/remarkable-color-map.py	bulk-pending	# ---- layout ---------------------------------------------------------------
+dev/remarkable-color-map.py	bulk-pending	# ---- title ----------------------------------------------------------------
+dev/remarkable-color-map.py	bulk-pending	# ---- footer ---------------------------------------------------------------
+dev/theme-preview.py	bulk-pending	# --- color helpers ---------------------------------------------------------
+dev/theme-preview.py	bulk-pending	# --- file readers ----------------------------------------------------------
+dev/theme-preview.py	bulk-pending	# --- rendering helpers -----------------------------------------------------
+dev/theme-preview.py	bulk-pending	# --- sections --------------------------------------------------------------
+dev/theme-preview.py	bulk-pending	# type: ignore[arg-type]
+dev/theme-preview.py	bulk-pending	# type: ignore[union-attr]
+dev/theme-preview.py	bulk-pending	# --- entry point -----------------------------------------------------------
